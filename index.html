@@ -17,7 +17,7 @@ button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inheri
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .person,.item,.balance{padding:12px 0;border-bottom:1px solid var(--line)}.person:last-child,.item:last-child,.balance:last-child{border-bottom:0}.personline,.itemtop,.balance{display:flex;justify-content:space-between;align-items:center;gap:8px}.personname,.itemtitle{font-weight:650;font-size:14px}.actions{display:flex;gap:6px;flex-shrink:0}.count{font-size:12px;color:var(--muted);margin-top:4px}
 .empty{color:var(--muted);font-size:13px;text-align:center;padding:17px 4px}.amount{font-weight:700;font-size:14px;white-space:nowrap}.positive{color:var(--green)}.negative{color:var(--red)}
-.countgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.countbox{border:1px solid var(--line);border-radius:12px;padding:9px}.countbox label{margin:0 0 5px}.countbox input{min-height:39px}
+.countgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.countbox{border:1px solid var(--line);border-radius:10px;padding:7px 8px;min-width:0}.counthead{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:27px}.countname{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.custom-toggle{display:flex;align-items:center;gap:4px;margin:0;color:var(--muted);font-size:11px;white-space:nowrap}.custom-toggle input{width:15px;min-height:15px;height:15px;margin:0;accent-color:var(--green)}.countbox input{min-height:35px;padding:5px 8px;margin-top:6px;font-size:14px}.countbox .count-input[hidden]{display:none}
 .summary{background:#f2f5f1;border-radius:12px;padding:11px;margin-top:12px;font-size:13px}.settle{background:#f2f5f1;border-radius:11px;padding:11px;margin-top:8px;font-size:13px}
 .foot{text-align:center;color:var(--muted);font-size:11px;line-height:1.8;margin-top:20px}
 @media(max-width:360px){.tab{font-size:11px}.two{grid-template-columns:1fr}}
@@ -30,21 +30,21 @@ button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inheri
 <section class="panel active" id="panel-inputs">
 <div class="card"><div class="muted">مجموع هزینه‌ها</div><div class="total" id="grandTotal">۰ تومان</div><div class="muted" id="expenseCount">۰ هزینه ثبت شده</div></div>
 <div class="card"><h2 id="familyFormTitle">افزودن فرد یا خانواده</h2>
-<div class="two"><div><label for="familyName">نام نمایشی</label><input id="familyName" maxlength="35" placeholder="مثلاً علی"></div><div><label for="familySize">تعداد اعضای خانواده</label><input id="familySize" type="number" inputmode="numeric" min="1" max="50" value="1"></div></div>
-<div class="muted" style="margin-top:7px">مثلاً اگر علی، همسر و فرزندش با هم هستند، تعداد را ۳ وارد کن. لازم نیست نام اعضا جداگانه ثبت شود.</div>
+<div class="two"><div><label for="familyName">نام نمایشی</label><input id="familyName" maxlength="35" placeholder="مثلاً علی"></div><div><label for="familySize">تعداد اعضای خانواده</label><input id="familySize" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" min="1" max="50" value="1"></div></div>
+<div class="muted" style="margin-top:7px">تعداد کل اعضای خانواده را وارد کن؛ نیازی به ثبت نام اعضا نیست.</div>
 <div class="two" style="margin-top:10px"><button class="primary" id="saveFamily" style="margin:0">افزودن خانواده</button><button class="secondary" id="cancelFamily" style="display:none">انصراف از ویرایش</button></div>
 <div id="familyList" style="margin-top:8px"></div></div>
 <div class="card"><h2 id="expenseFormTitle">ثبت هزینه جدید</h2>
 <label for="expenseTitle">عنوان هزینه</label><input id="expenseTitle" maxlength="60" placeholder="مثلاً شام، خرید یا تاکسی">
 <div class="two"><div><label for="expenseAmount">مبلغ (تومان)</label><input id="expenseAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="مثلاً ۵۰۰۰۰۰"></div><div><label for="payer">پرداخت‌کننده</label><select id="payer"><option value="">انتخاب خانواده</option></select></div></div>
-<label>تعداد افراد حاضر از هر خانواده</label><div class="muted">برای هر خانواده تعداد افراد شرکت‌کننده را از صفر تا تعداد کل اعضا انتخاب کن.</div>
+<label>افراد حاضر از هر خانواده</label>
 <div id="includedCounts" class="countgrid"></div>
 <div class="summary" id="splitPreview">ابتدا خانواده‌ها را اضافه کن.</div>
 <div class="two"><button class="primary" id="saveExpense" style="margin-top:12px">ثبت هزینه</button><button class="secondary" id="cancelExpense" style="display:none;margin-top:12px">انصراف از ویرایش</button></div>
 </div></section>
 <section class="panel" id="panel-expenses"><div class="card"><div class="itemtop"><h2 style="margin:0">فهرست هزینه‌ها</h2><strong id="expenseTotalSmall" class="amount">۰ تومان</strong></div><div id="expenseList"></div></div></section>
 <section class="panel" id="panel-accounts"><div class="card"><div class="muted">مجموع هزینه‌های ثبت‌شده</div><div class="total" id="accountTotal">۰ تومان</div><h2 style="margin-top:18px">مانده حساب هر خانواده</h2><div class="muted">مثبت یعنی طلبکار؛ منفی یعنی بدهکار. محاسبه بر اساس تعداد افراد حاضر در هر هزینه است.</div><div id="balances" style="margin-top:8px"></div></div><div class="card"><h2>تسویه پیشنهادی</h2><div id="settlements"></div></div></section>
-<div class="foot">اطلاعات روی همین دستگاه ذخیره می‌شود و برای کارکرد آفلاین طراحی شده است.</div>
+<div class="foot">اطلاعات روی همین دستگاه ذخیره می‌شود و برای کارکرد آفلاین طراحی شده است.<br>سازنده: علی بهادری</div>
 </main>
 <script>
 (function(){
@@ -69,11 +69,20 @@ renderAccounts();
 function renderCountInputs(existing){
 var box=$("includedCounts");
 if(!state.families.length){box.innerHTML='<div class="empty">ابتدا خانواده را اضافه کن.</div>';$("splitPreview").textContent="ابتدا خانواده‌ها را اضافه کن.";return;}
-box.innerHTML=state.families.map(function(f){var val=existing&&existing[f.id]!=null?existing[f.id]:0;return '<div class="countbox"><label for="cnt-'+f.id+'">'+safe(f.name)+' (حداکثر '+f.size+')</label><input type="number" inputmode="numeric" min="0" max="'+f.size+'" step="1" id="cnt-'+f.id+'" data-family-count="'+f.id+'" value="'+val+'"></div>';}).join("");
-Array.prototype.forEach.call(box.querySelectorAll("input"),function(inp){inp.addEventListener("input",preview);});
+box.innerHTML=state.families.map(function(f){
+var saved=existing&&existing[f.id]!=null?Number(existing[f.id]):f.size;
+if(!Number.isFinite(saved)||saved<=0)saved=f.size;
+saved=Math.min(f.size,Math.max(0,Math.floor(saved)));
+var custom=saved!==f.size;
+return '<div class="countbox"><div class="counthead"><span class="countname">'+safe(f.name)+'</span><label class="custom-toggle"><input type="checkbox" data-custom-toggle="'+f.id+'" '+(custom?'checked':'')+'> تغییر تعداد</label></div><input class="count-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" id="cnt-'+f.id+'" data-family-count="'+f.id+'" value="'+(custom?saved:f.size)+'" max="'+f.size+'" '+(custom?'':'hidden')+'></div>';
+}).join("");
+Array.prototype.forEach.call(box.querySelectorAll("[data-custom-toggle]"),function(toggle){
+toggle.addEventListener("change",function(){var inp=box.querySelector('[data-family-count="'+toggle.dataset.customToggle+'"]');if(toggle.checked){inp.value=family(toggle.dataset.customToggle).size;inp.hidden=false;inp.focus();inp.select();}else{inp.value=family(toggle.dataset.customToggle).size;inp.hidden=true;}preview();});
+});
+Array.prototype.forEach.call(box.querySelectorAll("[data-family-count]"),function(inp){inp.addEventListener("input",preview);inp.addEventListener("focus",function(){inp.select();});});
 preview();
 }
-function getIncluded(){var obj={},sum=0;Array.prototype.forEach.call($("includedCounts").querySelectorAll("[data-family-count]"),function(inp){var f=family(inp.dataset.familyCount),v=Math.max(0,Math.min(f?f.size:0,Math.floor(Number(inp.value)||0)));inp.value=v;obj[inp.dataset.familyCount]=v;sum+=v;});return {obj:obj,sum:sum};}
+function getIncluded(){var obj={},sum=0;Array.prototype.forEach.call($("includedCounts").querySelectorAll("[data-family-count]"),function(inp){var id=inp.dataset.familyCount,f=family(id),toggle=$("includedCounts").querySelector('[data-custom-toggle="'+id+'"]'),v=f?(toggle&&toggle.checked?Math.max(0,Math.min(f.size,Math.floor(Number(inp.value)||0))):f.size):0;inp.value=v;obj[id]=v;sum+=v;});return {obj:obj,sum:sum};}
 function preview(){var x=getIncluded(),amount=Math.max(0,Number($("expenseAmount").value)||0);$("splitPreview").textContent=x.sum?("تعداد کل افراد: "+x.sum.toLocaleString("fa-IR")+" نفر · سهم هر نفر: "+money(amount/x.sum)):"برای تقسیم این هزینه، تعداد افراد را بیشتر از صفر وارد کن.";}
 function resetFamilyForm(){editingFamily=null;$("familyName").value="";$("familySize").value="1";$("familyFormTitle").textContent="افزودن فرد یا خانواده";$("saveFamily").textContent="افزودن خانواده";$("cancelFamily").style.display="none";}
 function resetExpenseForm(){editingExpense=null;$("expenseTitle").value="";$("expenseAmount").value="";$("payer").value="";$("expenseFormTitle").textContent="ثبت هزینه جدید";$("saveExpense").textContent="ثبت هزینه";$("cancelExpense").style.display="none";renderCountInputs();}
@@ -81,6 +90,7 @@ $("saveFamily").onclick=function(){var name=$("familyName").value.trim(),size=Ma
 if(editingFamily){var f=family(editingFamily);f.name=name;f.size=size;state.expenses.forEach(function(e){if(e.included&&e.included[f.id]>size)e.included[f.id]=size;});}else state.families.push({id:uid(),name:name,size:size});
 persist();resetFamilyForm();render();};
 $("cancelFamily").onclick=resetFamilyForm;
+$("familySize").addEventListener("focus",function(){this.select();});
 $("saveExpense").onclick=function(){if(!state.families.length)return alert("ابتدا خانواده اضافه کن.");var amount=Math.round(Number($("expenseAmount").value)),payerId=$("payer").value,inc=getIncluded();if(!Number.isFinite(amount)||amount<=0)return alert("مبلغ معتبر وارد کن.");if(!family(payerId))return alert("پرداخت‌کننده را انتخاب کن.");if(!inc.sum)return alert("حداقل یک نفر باید در تقسیم این هزینه حضور داشته باشد.");
 var obj={id:editingExpense||uid(),title:$("expenseTitle").value.trim(),amount:amount,payerId:payerId,included:inc.obj};if(editingExpense){var i=state.expenses.findIndex(function(e){return e.id===editingExpense;});if(i>=0)state.expenses[i]=obj;}else state.expenses.push(obj);
 persist();resetExpenseForm();render();};
