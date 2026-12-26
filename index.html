@@ -92,10 +92,10 @@ inp.addEventListener("focus",function(){inp.select();});
 preview();
 }
 function getIncluded(){
-var obj={},sum=0,active=$("includedCounts").hidden===false;
+var obj={},sum=0;
 state.families.forEach(function(f){
 var inp=$("includedCounts").querySelector('[data-family-count="'+f.id+'"]');
-var v=active&&inp?Math.max(0,Math.min(f.size,Math.floor(Number(inp.value)||0))):f.size;
+var v=inp?Math.max(0,Math.min(f.size,Math.floor(Number(inp.value)||0))):f.size;
 if(inp)inp.value=v;
 obj[f.id]=v;sum+=v;
 });
