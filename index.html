@@ -18,7 +18,7 @@ button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inheri
 .person,.item,.balance{padding:12px 0;border-bottom:1px solid var(--line)}.person:last-child,.item:last-child,.balance:last-child{border-bottom:0}.personline,.itemtop,.balance{display:flex;justify-content:space-between;align-items:center;gap:8px}.personname,.itemtitle{font-weight:650;font-size:14px}.actions{display:flex;gap:6px;flex-shrink:0}.count{font-size:12px;color:var(--muted);margin-top:4px}
 .empty{color:var(--muted);font-size:13px;text-align:center;padding:17px 4px}.amount{font-weight:700;font-size:14px;white-space:nowrap}.positive{color:var(--green)}.negative{color:var(--red)}
 .countgrid[hidden]{display:none!important}.countgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.countbox{border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px}.counthead{display:flex;align-items:center;justify-content:flex-start;gap:5px;min-width:0;flex:1}.countname{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.custom-toggle{display:flex;align-items:center;gap:6px;margin:0;color:var(--muted);font-size:12px;white-space:nowrap}.custom-toggle input{width:17px;min-height:17px;height:17px;margin:0;accent-color:var(--green)}.countbox input{width:58px;min-width:58px;min-height:36px;padding:4px 5px;margin:0;font-size:14px;text-align:center}.countbox .count-input[hidden]{display:none}
-.summary{background:#f2f5f1;border-radius:12px;padding:11px;margin-top:12px;font-size:13px}.settle{background:#f2f5f1;border-radius:11px;padding:11px;margin-top:8px;font-size:13px}
+.payer-row{display:grid;grid-template-columns:1fr 1fr auto;gap:7px;align-items:center;margin:7px 0}.payer-row select,.payer-row input{min-width:0}.payer-wrap{margin-top:8px}.summary{background:#f2f5f1;border-radius:12px;padding:11px;margin-top:12px;font-size:13px}.settle{background:#f2f5f1;border-radius:11px;padding:11px;margin-top:8px;font-size:13px}
 .foot{text-align:center;color:var(--muted);font-size:11px;line-height:1.8;margin-top:20px}
 @media(max-width:360px){.tab{font-size:11px}.two{grid-template-columns:1fr}}
 </style></head>
@@ -36,7 +36,7 @@ button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inheri
 <div id="familyList" style="margin-top:8px"></div></div>
 <div class="card"><h2 id="expenseFormTitle">ثبت هزینه جدید</h2>
 <label for="expenseTitle">عنوان هزینه</label><input id="expenseTitle" maxlength="60" placeholder="مثلاً شام، خرید یا تاکسی">
-<div class="two"><div><label for="expenseAmount">مبلغ (تومان)</label><input id="expenseAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="مثلاً ۵۰۰۰۰۰"></div><div><label for="payer">پرداخت‌کننده</label><select id="payer"><option value="">انتخاب خانواده</option></select></div></div>
+<div><label for="expenseAmount">مبلغ کل هزینه (تومان)</label><input id="expenseAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۵۰۰٬۰۰۰"></div><label>پرداخت‌کنندگان و مبلغ پرداختی هرکدام</label><div id="payerRows" class="payer-wrap"></div><button class="secondary small" id="addPayer" type="button">＋ افزودن پرداخت‌کننده</button>
 <button class="secondary small" id="customCountsToggle" type="button" aria-expanded="false" style="margin-top:13px">تنظیم تعداد افراد در تقسیم هزینه</button>
 <div id="includedCounts" class="countgrid" hidden></div>
 <div class="summary" id="splitPreview">ابتدا خانواده‌ها را اضافه کن.</div>
@@ -52,11 +52,11 @@ button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inheri
 var KEY="dang-events-v1", OLD_KEY="dang-family-v2", $=function(id){return document.getElementById(id);};
 var state={families:[],expenses:[]},events=[],activeEventId=null,editingFamily=null,editingExpense=null;
 function uid(){return (Date.now().toString(36)+Math.random().toString(36).slice(2,9));}
-function money(n){return Math.round(n||0).toLocaleString("fa-IR")+" تومان";}
+function digits(v){return String(v==null?"":v).replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));}).replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));}).replace(/[^0-9]/g,"");}\nfunction number(v){var d=digits(v);return d?Number(d):0;}\nfunction grouped(v){var d=digits(v);return d?Number(d).toLocaleString("en-US"): "";}\nfunction money(n){return Math.round(n||0).toLocaleString("fa-IR")+" تومان";}
 function safe(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function persist(){try{var ev=events.find(function(x){return x.id===activeEventId;});if(ev){ev.families=state.families;ev.expenses=state.expenses;}localStorage.setItem(KEY,JSON.stringify({events:events,activeEventId:activeEventId}));}catch(e){alert("ذخیره اطلاعات انجام نشد. فضای مرورگر را بررسی کن.");}}
 function renderEvents(){var html="";events.forEach(function(ev){html+='<div class="person"><div class="personline"><div><div class="personname">'+safe(ev.name)+'</div><div class="count">'+(ev.families||[]).length+' خانواده · '+(ev.expenses||[]).length+' هزینه</div></div>'+(ev.id===activeEventId?'<span class="pill">برنامه فعال</span>':'<button class="edit small" data-open-event="'+ev.id+'">باز کردن</button>')+'</div></div>';});$("eventList").innerHTML=html||'<div class="empty">هنوز برنامه‌ای ثبت نشده است.</div>';var active=events.find(function(x){return x.id===activeEventId;});$("activeEventName").textContent=active?active.name:"—";}
-function loadEvent(id){var ev=events.find(function(x){return x.id===id;});if(!ev)return;activeEventId=id;state={families:ev.families||[],expenses:ev.expenses||[]};resetFamilyForm();resetExpenseForm();persist();render();renderEvents();}
+function loadEvent(id){var ev=events.find(function(x){return x.id===id;});if(!ev)return;activeEventId=id;state={families:ev.families||[],expenses:ev.expenses||[]};resetFamilyForm();resetExpenseForm();persist();render();renderEvents();renderPayerRows([]);}
 function total(){return state.expenses.reduce(function(s,e){return s+(Number(e.amount)||0);},0);}
 function family(id){return state.families.find(function(f){return f.id===id;});}
 function render(){
@@ -64,9 +64,9 @@ var active=events.find(function(x){return x.id===activeEventId;});$("activeEvent
 var t=total();$("grandTotal").textContent=money(t);$("accountTotal").textContent=money(t);$("expenseTotalSmall").textContent=money(t);
 $("expenseCount").textContent=state.expenses.length.toLocaleString("fa-IR")+" هزینه ثبت شده";
 $("familyList").innerHTML=state.families.length?state.families.map(function(f){return '<div class="person"><div class="personline"><div><div class="personname">'+safe(f.name)+'</div><div class="count">'+Number(f.size)+' نفر در خانواده</div></div><div class="actions"><button class="edit small" data-edit-family="'+f.id+'">ویرایش</button><button class="danger small" data-del-family="'+f.id+'">حذف</button></div></div></div>';}).join(""):'<div class="empty">هنوز خانواده‌ای اضافه نشده است.</div>';
-$("payer").innerHTML='<option value="">انتخاب خانواده</option>'+state.families.map(function(f){return '<option value="'+f.id+'">'+safe(f.name)+'</option>';}).join("");
+
 renderCountInputs();
-$("expenseList").innerHTML=state.expenses.length?state.expenses.slice().reverse().map(function(e){var p=family(e.payerId), count=Object.keys(e.included||{}).reduce(function(s,id){return s+(Number(e.included[id])||0);},0);return '<div class="item"><div class="itemtop"><div><div class="itemtitle">'+safe(e.title||"هزینه بدون عنوان")+'</div><div class="count">'+(p?safe(p.name):"خانواده حذف‌شده")+' پرداخت کرده · '+count.toLocaleString("fa-IR")+' نفر در تقسیم</div></div><div class="amount">'+money(e.amount)+'</div></div><div class="actions" style="justify-content:flex-start;margin-top:9px"><button class="edit small" data-edit-expense="'+e.id+'">ویرایش</button><button class="danger small" data-del-expense="'+e.id+'">حذف</button></div></div>';}).join(""):'<div class="empty">هنوز هزینه‌ای ثبت نشده است.</div>';
+$("expenseList").innerHTML=state.expenses.length?state.expenses.slice().reverse().map(function(e){var pays=e.payments|| (e.payerId?[{familyId:e.payerId,amount:e.amount}]:[]),ptext=pays.map(function(p){var f=family(p.familyId);return (f?safe(f.name):"حذف‌شده")+": "+money(p.amount);}).join("، "),count=Object.keys(e.included||{}).reduce(function(s,id){return s+(Number(e.included[id])||0);},0);return '<div class="item"><div class="itemtop"><div><div class="itemtitle">'+safe(e.title||"هزینه بدون عنوان")+'</div><div class="count">'+ptext+' · '+count.toLocaleString("fa-IR")+' نفر در تقسیم</div></div><div class="amount">'+money(e.amount)+'</div></div><div class="actions" style="justify-content:flex-start;margin-top:9px"><button class="edit small" data-edit-expense="'+e.id+'">ویرایش</button><button class="danger small" data-del-expense="'+e.id+'">حذف</button></div></div>';}).join(""):'<div class="empty">هنوز هزینه‌ای ثبت نشده است.</div>';
 renderAccounts();
 }
 function renderCountInputs(existing){
@@ -74,7 +74,7 @@ var box=$("includedCounts"),toggle=$("customCountsToggle");
 if(!state.families.length){box.innerHTML="";box.hidden=true;toggle.checked=false;$("splitPreview").textContent="ابتدا خانواده‌ها را اضافه کن.";return;}
 var values={},custom=false;
 state.families.forEach(function(f){
-var v=existing&&existing[f.id]!=null?Number(existing[f.id]):f.size;
+var v=existing&&existing[f.id]!=null?number(existing[f.id]):f.size;
 if(!Number.isFinite(v))v=f.size;
 v=Math.min(f.size,Math.max(0,Math.floor(v)));
 values[f.id]=v;
@@ -83,10 +83,10 @@ if(v!==f.size)custom=true;
 box.innerHTML=state.families.map(function(f){
 return '<div class="countbox"><div class="counthead"><span class="countname">'+safe(f.name)+'</span></div><input class="count-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" id="cnt-'+f.id+'" data-family-count="'+f.id+'" value="'+values[f.id]+'" max="'+f.size+'"></div>';
 }).join("");
-toggle.setAttribute("aria-expanded","false");toggle.textContent="تنظیم تعداد افراد در تقسیم هزینه";
+toggle.setAttribute("aria-expanded","false");toggle.innerHTML="تنظیم تعداد افراد در تقسیم هزینه <span aria-hidden=\"true\">⌄</span>";
 box.hidden=true;
 Array.prototype.forEach.call(box.querySelectorAll("[data-family-count]"),function(inp){
-inp.addEventListener("input",preview);
+inp.addEventListener("input",function(){var d=digits(inp.value);inp.value=d;preview();});
 inp.addEventListener("focus",function(){inp.select();});
 });
 preview();
@@ -95,36 +95,35 @@ function getIncluded(){
 var obj={},sum=0;
 state.families.forEach(function(f){
 var inp=$("includedCounts").querySelector('[data-family-count="'+f.id+'"]');
-var v=inp?Math.max(0,Math.min(f.size,Math.floor(Number(inp.value)||0))):f.size;
+var v=inp?Math.max(0,Math.min(f.size,Math.floor(number(inp.value)||0))):f.size;
 if(inp)inp.value=v;
 obj[f.id]=v;sum+=v;
 });
 return {obj:obj,sum:sum};
 }
-function preview(){var x=getIncluded(),amount=Math.max(0,Number($("expenseAmount").value)||0);$("splitPreview").textContent=x.sum?("تعداد کل افراد: "+x.sum.toLocaleString("fa-IR")+" نفر · سهم هر نفر: "+money(amount/x.sum)):"برای تقسیم این هزینه، تعداد افراد را بیشتر از صفر وارد کن.";}
+function preview(){var x=getIncluded(),amount=number($("expenseAmount").value);$("splitPreview").textContent=x.sum?("تعداد کل افراد: "+x.sum.toLocaleString("fa-IR")+" نفر · سهم هر نفر: "+money(amount/x.sum)):"برای تقسیم این هزینه، تعداد افراد را بیشتر از صفر وارد کن.";}
 function resetFamilyForm(){editingFamily=null;$("familyName").value="";$("familySize").value="1";$("familyFormTitle").textContent="افزودن فرد یا خانواده";$("saveFamily").textContent="افزودن خانواده";$("cancelFamily").style.display="none";}
-function resetExpenseForm(){editingExpense=null;$("expenseTitle").value="";$("expenseAmount").value="";$("payer").value="";$("expenseFormTitle").textContent="ثبت هزینه جدید";$("saveExpense").textContent="ثبت هزینه";$("cancelExpense").style.display="none";renderCountInputs();}
-$("saveFamily").onclick=function(){var name=$("familyName").value.trim(),size=Math.floor(Number($("familySize").value));if(!name)return alert("نام نمایشی را وارد کن.");if(!Number.isInteger(size)||size<1||size>50)return alert("تعداد اعضا باید بین ۱ تا ۵۰ باشد.");if(state.families.some(function(f){return f.id!==editingFamily&&f.name.toLowerCase()===name.toLowerCase();}))return alert("این نام قبلاً ثبت شده است.");
+function renderPayerRows(rows){var box=$("payerRows");if(!rows||!rows.length)rows=[{familyId:"",amount:""}];box.innerHTML=rows.map(function(p,i){return '<div class="payer-row"><select data-payer-family="'+i+'"><option value="">انتخاب خانواده</option>'+state.families.map(function(f){return '<option value="'+f.id+'"'+(p.familyId===f.id?" selected":"")+">'+safe(f.name)+'</option>';}).join("")+'</select><input type="text" inputmode="numeric" autocomplete="off" data-payer-amount="'+i+'" placeholder="مبلغ پرداختی" value="'+safe(grouped(p.amount||""))+'">'+(i?'<button class="danger small" type="button" data-remove-payer="'+i+'">حذف</button>':'<span></span>')+'</div>';}).join("");Array.prototype.forEach.call(box.querySelectorAll("[data-payer-amount]"),function(inp){inp.addEventListener("input",function(){var pos=inp.value.length;inp.value=grouped(inp.value);preview();});});}\nfunction payerValues(){return Array.prototype.map.call($("payerRows").querySelectorAll(".payer-row"),function(row){return {familyId:row.querySelector("select").value,amount:number(row.querySelector("input").value)};});}\nfunction resetExpenseForm(){editingExpense=null;$("expenseTitle").value="";$("expenseAmount").value="";$("expenseFormTitle").textContent="ثبت هزینه جدید";$("saveExpense").textContent="ثبت هزینه";$("cancelExpense").style.display="none";renderPayerRows([]);renderCountInputs();}
+$("saveFamily").onclick=function(){var name=$("familyName").value.trim(),size=Math.floor(number($("familySize").value));if(!name)return alert("نام نمایشی را وارد کن.");if(!Number.isInteger(size)||size<1||size>50)return alert("تعداد اعضا باید بین ۱ تا ۵۰ باشد.");if(state.families.some(function(f){return f.id!==editingFamily&&f.name.toLowerCase()===name.toLowerCase();}))return alert("این نام قبلاً ثبت شده است.");
 if(editingFamily){var f=family(editingFamily);f.name=name;f.size=size;state.expenses.forEach(function(e){if(e.included&&e.included[f.id]>size)e.included[f.id]=size;});}else state.families.push({id:uid(),name:name,size:size});
 persist();resetFamilyForm();render();};
 $("cancelFamily").onclick=resetFamilyForm;
-$("familySize").addEventListener("focus",function(){this.select();});
-$("saveExpense").onclick=function(){if(!state.families.length)return alert("ابتدا خانواده اضافه کن.");var amount=Math.round(Number($("expenseAmount").value)),payerId=$("payer").value,inc=getIncluded();if(!Number.isFinite(amount)||amount<=0)return alert("مبلغ معتبر وارد کن.");if(!family(payerId))return alert("پرداخت‌کننده را انتخاب کن.");if(!inc.sum)return alert("حداقل یک نفر باید در تقسیم این هزینه حضور داشته باشد.");
-var obj={id:editingExpense||uid(),title:$("expenseTitle").value.trim(),amount:amount,payerId:payerId,included:inc.obj};if(editingExpense){var i=state.expenses.findIndex(function(e){return e.id===editingExpense;});if(i>=0)state.expenses[i]=obj;}else state.expenses.push(obj);
+$("familySize").addEventListener("focus",function(){this.select();});\n["familySize"].forEach(function(id){$(id).addEventListener("input",function(){this.value=digits(this.value);});});
+$("saveExpense").onclick=function(){if(!state.families.length)return alert("ابتدا خانواده اضافه کن.");var amount=number($("expenseAmount").value),pays=payerValues(),inc=getIncluded();if(!amount)return alert("مبلغ معتبر وارد کن.");if(!inc.sum)return alert("حداقل یک نفر باید در تقسیم این هزینه حضور داشته باشد.");if(!pays.length||pays.some(function(p){return !family(p.familyId)||p.amount<=0;}))return alert("برای هر پرداخت‌کننده، خانواده و مبلغ معتبر وارد کن.");var paid=pays.reduce(function(a,p){return a+p.amount;},0);if(paid!==amount)return alert("مجموع مبالغ پرداخت‌کنندگان باید دقیقاً برابر مبلغ کل هزینه باشد. مجموع پرداخت‌ها: "+money(paid));\nvar obj={id:editingExpense||uid(),title:$("expenseTitle").value.trim(),amount:amount,payments:pays,included:inc.obj};if(editingExpense){var i=state.expenses.findIndex(function(e){return e.id===editingExpense;});if(i>=0)state.expenses[i]=obj;}else state.expenses.push(obj);
 persist();resetExpenseForm();render();};
-$("cancelExpense").onclick=resetExpenseForm;
-$("customCountsToggle").addEventListener("click",function(){var box=$("includedCounts"),open=box.hidden;box.hidden=!open;this.setAttribute("aria-expanded",String(open));this.textContent=open?"بستن تنظیم تعداد افراد":"تنظیم تعداد افراد در تقسیم هزینه";preview();});
-$("expenseAmount").addEventListener("input",preview);
+$("cancelExpense").onclick=resetExpenseForm;\n$("addPayer").onclick=function(){var rows=payerValues();rows.push({familyId:"",amount:""});renderPayerRows(rows);};\n$("payerRows").addEventListener("click",function(ev){var b=ev.target.closest("[data-remove-payer]");if(!b)return;var rows=payerValues();rows.splice(Number(b.dataset.removePayer),1);renderPayerRows(rows);});\n$("expenseAmount").addEventListener("input",function(){this.value=grouped(this.value);preview();});
+$("customCountsToggle").addEventListener("click",function(){var box=$("includedCounts"),open=box.hidden;box.hidden=!open;this.setAttribute("aria-expanded",String(open));this.innerHTML=open?"بستن تنظیم تعداد افراد <span aria-hidden=\"true\">⌃</span>":"تنظیم تعداد افراد در تقسیم هزینه <span aria-hidden=\"true\">⌄</span>";preview();});
+
 document.addEventListener("click",function(ev){
 var b=ev.target.closest("[data-edit-family]"),d=ev.target.closest("[data-del-family]"),be=ev.target.closest("[data-edit-expense]"),de=ev.target.closest("[data-del-expense]");
 if(b){var f=family(b.dataset.editFamily);if(!f)return;editingFamily=f.id;$("familyName").value=f.name;$("familySize").value=f.size;$("familyFormTitle").textContent="ویرایش خانواده";$("saveFamily").textContent="ذخیره تغییرات";$("cancelFamily").style.display="block";$("familyName").focus();}
-if(d){var id=d.dataset.delFamily;if(state.expenses.some(function(e){return e.payerId===id||(e.included&&Number(e.included[id])>0);}))return alert("این خانواده در هزینه‌های ثبت‌شده استفاده شده است. ابتدا هزینه‌های مرتبط را ویرایش یا حذف کن.");if(confirm("این خانواده حذف شود؟")){state.families=state.families.filter(function(f){return f.id!==id;});persist();if(editingFamily===id)resetFamilyForm();render();}}
-if(be){var e=state.expenses.find(function(x){return x.id===be.dataset.editExpense;});if(!e)return;editingExpense=e.id;$("expenseTitle").value=e.title||"";$("expenseAmount").value=e.amount;$("payer").value=e.payerId;$("expenseFormTitle").textContent="ویرایش هزینه";$("saveExpense").textContent="ذخیره تغییرات";$("cancelExpense").style.display="block";renderCountInputs(e.included||{});document.querySelector('[data-tab="inputs"]').click();$("expenseTitle").focus();}
+if(d){var id=d.dataset.delFamily;if(state.expenses.some(function(e){return (e.payments||[{familyId:e.payerId}]).some(function(p){return p.familyId===id;})||(e.included&&Number(e.included[id])>0);}))return alert("این خانواده در هزینه‌های ثبت‌شده استفاده شده است. ابتدا هزینه‌های مرتبط را ویرایش یا حذف کن.");if(confirm("این خانواده حذف شود؟")){state.families=state.families.filter(function(f){return f.id!==id;});persist();if(editingFamily===id)resetFamilyForm();render();}}
+if(be){var e=state.expenses.find(function(x){return x.id===be.dataset.editExpense;});if(!e)return;editingExpense=e.id;$("expenseTitle").value=e.title||"";$("expenseAmount").value=grouped(e.amount);renderPayerRows(e.payments||(e.payerId?[{familyId:e.payerId,amount:e.amount}]:[]));$("expenseFormTitle").textContent="ویرایش هزینه";$("saveExpense").textContent="ذخیره تغییرات";$("cancelExpense").style.display="block";renderCountInputs(e.included||{});document.querySelector('[data-tab="inputs"]').click();$("expenseTitle").focus();}
 if(de&&confirm("این هزینه حذف شود؟")){state.expenses=state.expenses.filter(function(e){return e.id!==de.dataset.delExpense;});persist();render();if(editingExpense===de.dataset.delExpense)resetExpenseForm();}
 });
 function renderAccounts(){
 var net={};state.families.forEach(function(f){net[f.id]=0;});
-state.expenses.forEach(function(e){var included=e.included||{},heads=Object.keys(included).reduce(function(s,id){return s+(Number(included[id])||0);},0);if(!heads)return;var per=Number(e.amount)/heads;if(net[e.payerId]!=null)net[e.payerId]+=Number(e.amount);Object.keys(included).forEach(function(id){if(net[id]!=null)net[id]-=per*Number(included[id]||0);});});
+state.expenses.forEach(function(e){var included=e.included||{},heads=Object.keys(included).reduce(function(s,id){return s+(Number(included[id])||0);},0);if(!heads)return;var per=Number(e.amount)/heads;(e.payments|| (e.payerId?[{familyId:e.payerId,amount:e.amount}]:[])).forEach(function(p){if(net[p.familyId]!=null)net[p.familyId]+=Number(p.amount)||0;});Object.keys(included).forEach(function(id){if(net[id]!=null)net[id]-=per*Number(included[id]||0);});});
 $("balances").innerHTML=state.families.length?state.families.map(function(f){var v=net[f.id]||0,status=v>0.5?"طلبکار":v<-.5?"بدهکار":"تسویه";return '<div class="balance"><span>'+safe(f.name)+' <span class="muted">· '+status+' · '+f.size+' نفر</span></span><strong class="'+(v>0.5?"positive":v<-.5?"negative":"")+'">'+(v>0.5?"+":"")+(v<-.5?"−":"")+money(Math.abs(v))+'</strong></div>';}).join(""):'<div class="empty">هنوز خانواده‌ای اضافه نشده است.</div>';
 var creditors=state.families.map(function(f){return {name:f.name,v:Math.max(0,net[f.id]||0)};}).filter(function(x){return x.v>.5;}),debtors=state.families.map(function(f){return {name:f.name,v:Math.max(0,-(net[f.id]||0))};}).filter(function(x){return x.v>.5;}),moves=[],i=0,j=0;
 while(i<debtors.length&&j<creditors.length){var a=Math.min(debtors[i].v,creditors[j].v);if(a>.5)moves.push('<div class="settle"><strong>'+safe(debtors[i].name)+'</strong> به <strong>'+safe(creditors[j].name)+'</strong><div class="muted" style="margin-top:4px">'+money(a)+'</div></div>');debtors[i].v-=a;creditors[j].v-=a;if(debtors[i].v<.5)i++;if(creditors[j].v<.5)j++;}
