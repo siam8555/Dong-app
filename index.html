@@ -9,7 +9,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Tahoma,sans-serif}
 main{width:min(100%,580px);margin:auto;padding:max(18px,env(safe-area-inset-top)) 15px calc(28px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;margin:9px 3px 20px}h1{font-size:28px;margin:0}.sub{font-size:13px;color:var(--muted);margin-top:4px}.pill{font-size:12px;color:var(--green);background:var(--soft);padding:7px 11px;border-radius:20px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#e9ece7;padding:5px;border-radius:14px;margin-bottom:14px}.tab{background:transparent;color:#626960;padding:11px 5px;font-size:13px;min-height:42px}.tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 5px #00000012}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#e9ece7;padding:5px;border-radius:14px;margin-bottom:14px}.tab{background:transparent;color:#626960;padding:11px 5px;font-size:13px;min-height:42px}.tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 5px #00000012}
 .panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:11px 0;box-shadow:0 2px 9px #00000005}
 h2{font-size:16px;margin:0 0 13px}.muted{color:var(--muted);font-size:12px}.total{font-size:26px;font-weight:750;margin-top:5px}
 label{display:block;font-size:13px;color:#555c54;margin:11px 0 6px}input,select{width:100%;min-height:45px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 11px;font:inherit;font-size:15px;color:var(--ink);outline:none;text-align:center}input:focus,select:focus{border-color:#8bb49c;box-shadow:0 0 0 3px #237a5514}
@@ -17,7 +17,7 @@ button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inheri
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .person,.item,.balance{padding:12px 0;border-bottom:1px solid var(--line)}.person:last-child,.item:last-child,.balance:last-child{border-bottom:0}.personline,.itemtop,.balance{display:flex;justify-content:space-between;align-items:center;gap:8px}.personname,.itemtitle{font-weight:650;font-size:14px}.actions{display:flex;gap:6px;flex-shrink:0}.count{font-size:12px;color:var(--muted);margin-top:4px}
 .empty{color:var(--muted);font-size:13px;text-align:center;padding:17px 4px}.amount{font-weight:700;font-size:14px;white-space:nowrap}.positive{color:var(--green)}.negative{color:var(--red)}
-.countgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.countbox{border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px}.counthead{display:flex;align-items:center;justify-content:flex-start;gap:5px;min-width:0;flex:1}.countname{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.custom-toggle{display:flex;align-items:center;gap:6px;margin:0;color:var(--muted);font-size:12px;white-space:nowrap}.custom-toggle input{width:17px;min-height:17px;height:17px;margin:0;accent-color:var(--green)}.countbox input{width:58px;min-width:58px;min-height:36px;padding:4px 5px;margin:0;font-size:14px;text-align:center}.countbox .count-input[hidden]{display:none}
+.countgrid[hidden]{display:none!important}.countgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.countbox{border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px}.counthead{display:flex;align-items:center;justify-content:flex-start;gap:5px;min-width:0;flex:1}.countname{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.custom-toggle{display:flex;align-items:center;gap:6px;margin:0;color:var(--muted);font-size:12px;white-space:nowrap}.custom-toggle input{width:17px;min-height:17px;height:17px;margin:0;accent-color:var(--green)}.countbox input{width:58px;min-width:58px;min-height:36px;padding:4px 5px;margin:0;font-size:14px;text-align:center}.countbox .count-input[hidden]{display:none}
 .summary{background:#f2f5f1;border-radius:12px;padding:11px;margin-top:12px;font-size:13px}.settle{background:#f2f5f1;border-radius:11px;padding:11px;margin-top:8px;font-size:13px}
 .foot{text-align:center;color:var(--muted);font-size:11px;line-height:1.8;margin-top:20px}
 @media(max-width:360px){.tab{font-size:11px}.two{grid-template-columns:1fr}}
@@ -25,10 +25,10 @@ button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inheri
 <body><main>
 <header><div><h1>دنگ</h1><div class="sub">تقسیم منصفانه هزینه‌های گروهی و خانوادگی</div></div><span class="pill">قابل استفاده آفلاین</span></header>
 <div class="tabs" role="tablist">
-<button class="tab active" data-tab="inputs">ورودی‌ها</button><button class="tab" data-tab="expenses">هزینه‌ها</button><button class="tab" data-tab="accounts">وضعیت حساب افراد</button>
+<button class="tab active" data-tab="inputs">ورودی‌ها</button><button class="tab" data-tab="expenses">هزینه‌ها</button><button class="tab" data-tab="accounts">وضعیت حساب افراد</button><button class="tab" data-tab="events">برنامه‌ها</button>
 </div>
 <section class="panel active" id="panel-inputs">
-<div class="card"><div class="muted">مجموع هزینه‌ها</div><div class="total" id="grandTotal">۰ تومان</div><div class="muted" id="expenseCount">۰ هزینه ثبت شده</div></div>
+<div class="card"><div class="muted">برنامه فعال: <strong id="activeEventName">—</strong></div></div><div class="card"><div class="muted">مجموع هزینه‌ها</div><div class="total" id="grandTotal">۰ تومان</div><div class="muted" id="expenseCount">۰ هزینه ثبت شده</div></div>
 <div class="card"><h2 id="familyFormTitle">افزودن فرد یا خانواده</h2>
 <div class="two"><div><label for="familyName">نام نمایشی</label><input id="familyName" maxlength="35" placeholder="مثلاً علی"></div><div><label for="familySize">تعداد اعضای خانواده</label><input id="familySize" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" min="1" max="50" value="1"></div></div>
 <div class="muted" style="margin-top:7px">تعداد کل اعضای خانواده را وارد کن؛ نیازی به ثبت نام اعضا نیست.</div>
@@ -37,27 +37,30 @@ button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inheri
 <div class="card"><h2 id="expenseFormTitle">ثبت هزینه جدید</h2>
 <label for="expenseTitle">عنوان هزینه</label><input id="expenseTitle" maxlength="60" placeholder="مثلاً شام، خرید یا تاکسی">
 <div class="two"><div><label for="expenseAmount">مبلغ (تومان)</label><input id="expenseAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="مثلاً ۵۰۰۰۰۰"></div><div><label for="payer">پرداخت‌کننده</label><select id="payer"><option value="">انتخاب خانواده</option></select></div></div>
-<label class="custom-toggle" style="font-size:13px;color:var(--ink);margin-top:13px"><input id="customCountsToggle" type="checkbox"> تغییر تعداد افراد خانواده‌ها</label>
+<button class="secondary small" id="customCountsToggle" type="button" aria-expanded="false" style="margin-top:13px">تنظیم تعداد افراد در تقسیم هزینه</button>
 <div id="includedCounts" class="countgrid" hidden></div>
 <div class="summary" id="splitPreview">ابتدا خانواده‌ها را اضافه کن.</div>
 <div class="two"><button class="primary" id="saveExpense" style="margin-top:12px">ثبت هزینه</button><button class="secondary" id="cancelExpense" style="display:none;margin-top:12px">انصراف از ویرایش</button></div>
 </div></section>
 <section class="panel" id="panel-expenses"><div class="card"><div class="itemtop"><h2 style="margin:0">فهرست هزینه‌ها</h2><strong id="expenseTotalSmall" class="amount">۰ تومان</strong></div><div id="expenseList"></div></div></section>
 <section class="panel" id="panel-accounts"><div class="card"><div class="muted">مجموع هزینه‌های ثبت‌شده</div><div class="total" id="accountTotal">۰ تومان</div><h2 style="margin-top:18px">مانده حساب هر خانواده</h2><div class="muted">مثبت یعنی طلبکار؛ منفی یعنی بدهکار. محاسبه بر اساس تعداد افراد حاضر در هر هزینه است.</div><div id="balances" style="margin-top:8px"></div></div><div class="card"><h2>تسویه پیشنهادی</h2><div id="settlements"></div></div></section>
-<div class="foot">اطلاعات روی همین دستگاه ذخیره می‌شود و برای کارکرد آفلاین طراحی شده است.<br>سازنده: علی بهادری</div>
+<section class="panel" id="panel-events"><div class="card"><h2>برنامه‌ها و دورهمی‌ها</h2><div class="muted">برای هر کافه، رستوران یا گردش، خانواده‌ها و هزینه‌های جداگانه ثبت کن؛ برنامه‌های قبلی محفوظ می‌مانند.</div><label for="newEventName">نام برنامه جدید</label><input id="newEventName" maxlength="50" placeholder="مثلاً کافه این هفته"><button class="primary" id="createEvent">ایجاد برنامه جدید</button><div id="eventList" style="margin-top:12px"></div></div><div class="card"><h2>شروع از اول</h2><div class="muted">تمام برنامه‌ها، خانواده‌ها و هزینه‌های ذخیره‌شده پاک می‌شوند.</div><button class="danger" id="resetAll" style="width:100%;margin-top:12px">پاک کردن همه اطلاعات و شروع از اول</button></div></section><div class="foot">اطلاعات روی همین دستگاه ذخیره می‌شود و برای کارکرد آفلاین طراحی شده است.<br>سازنده: علی بهادری</div>
 </main>
 <script>
 (function(){
 "use strict";
-var KEY="dang-family-v2", $=function(id){return document.getElementById(id);};
-var state={families:[],expenses:[]},editingFamily=null,editingExpense=null;
+var KEY="dang-events-v1", OLD_KEY="dang-family-v2", $=function(id){return document.getElementById(id);};
+var state={families:[],expenses:[]},events=[],activeEventId=null,editingFamily=null,editingExpense=null;
 function uid(){return (Date.now().toString(36)+Math.random().toString(36).slice(2,9));}
 function money(n){return Math.round(n||0).toLocaleString("fa-IR")+" تومان";}
 function safe(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){alert("ذخیره اطلاعات انجام نشد. فضای مرورگر را بررسی کن.");}}
+function persist(){try{var ev=events.find(function(x){return x.id===activeEventId;});if(ev){ev.families=state.families;ev.expenses=state.expenses;}localStorage.setItem(KEY,JSON.stringify({events:events,activeEventId:activeEventId}));}catch(e){alert("ذخیره اطلاعات انجام نشد. فضای مرورگر را بررسی کن.");}}
+function renderEvents(){var html="";events.forEach(function(ev){html+='<div class="person"><div class="personline"><div><div class="personname">'+safe(ev.name)+'</div><div class="count">'+(ev.families||[]).length+' خانواده · '+(ev.expenses||[]).length+' هزینه</div></div>'+(ev.id===activeEventId?'<span class="pill">برنامه فعال</span>':'<button class="edit small" data-open-event="'+ev.id+'">باز کردن</button>')+'</div></div>';});$("eventList").innerHTML=html||'<div class="empty">هنوز برنامه‌ای ثبت نشده است.</div>';var active=events.find(function(x){return x.id===activeEventId;});$("activeEventName").textContent=active?active.name:"—";}
+function loadEvent(id){var ev=events.find(function(x){return x.id===id;});if(!ev)return;activeEventId=id;state={families:ev.families||[],expenses:ev.expenses||[]};resetFamilyForm();resetExpenseForm();persist();render();renderEvents();}
 function total(){return state.expenses.reduce(function(s,e){return s+(Number(e.amount)||0);},0);}
 function family(id){return state.families.find(function(f){return f.id===id;});}
 function render(){
+var active=events.find(function(x){return x.id===activeEventId;});$("activeEventName").textContent=active?active.name:"—";
 var t=total();$("grandTotal").textContent=money(t);$("accountTotal").textContent=money(t);$("expenseTotalSmall").textContent=money(t);
 $("expenseCount").textContent=state.expenses.length.toLocaleString("fa-IR")+" هزینه ثبت شده";
 $("familyList").innerHTML=state.families.length?state.families.map(function(f){return '<div class="person"><div class="personline"><div><div class="personname">'+safe(f.name)+'</div><div class="count">'+Number(f.size)+' نفر در خانواده</div></div><div class="actions"><button class="edit small" data-edit-family="'+f.id+'">ویرایش</button><button class="danger small" data-del-family="'+f.id+'">حذف</button></div></div></div>';}).join(""):'<div class="empty">هنوز خانواده‌ای اضافه نشده است.</div>';
@@ -80,7 +83,7 @@ if(v!==f.size)custom=true;
 box.innerHTML=state.families.map(function(f){
 return '<div class="countbox"><div class="counthead"><span class="countname">'+safe(f.name)+'</span></div><input class="count-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" id="cnt-'+f.id+'" data-family-count="'+f.id+'" value="'+values[f.id]+'" max="'+f.size+'"></div>';
 }).join("");
-toggle.checked=false;
+toggle.setAttribute("aria-expanded","false");toggle.textContent="تنظیم تعداد افراد در تقسیم هزینه";
 box.hidden=true;
 Array.prototype.forEach.call(box.querySelectorAll("[data-family-count]"),function(inp){
 inp.addEventListener("input",preview);
@@ -89,7 +92,7 @@ inp.addEventListener("focus",function(){inp.select();});
 preview();
 }
 function getIncluded(){
-var obj={},sum=0,active=$("customCountsToggle").checked;
+var obj={},sum=0,active=$("includedCounts").hidden===false;
 state.families.forEach(function(f){
 var inp=$("includedCounts").querySelector('[data-family-count="'+f.id+'"]');
 var v=active&&inp?Math.max(0,Math.min(f.size,Math.floor(Number(inp.value)||0))):f.size;
@@ -110,7 +113,7 @@ $("saveExpense").onclick=function(){if(!state.families.length)return alert("اب
 var obj={id:editingExpense||uid(),title:$("expenseTitle").value.trim(),amount:amount,payerId:payerId,included:inc.obj};if(editingExpense){var i=state.expenses.findIndex(function(e){return e.id===editingExpense;});if(i>=0)state.expenses[i]=obj;}else state.expenses.push(obj);
 persist();resetExpenseForm();render();};
 $("cancelExpense").onclick=resetExpenseForm;
-$("customCountsToggle").addEventListener("change",function(){var box=$("includedCounts");box.hidden=!this.checked;preview();});
+$("customCountsToggle").addEventListener("click",function(){var box=$("includedCounts"),open=box.hidden;box.hidden=!open;this.setAttribute("aria-expanded",String(open));this.textContent=open?"بستن تنظیم تعداد افراد":"تنظیم تعداد افراد در تقسیم هزینه";preview();});
 $("expenseAmount").addEventListener("input",preview);
 document.addEventListener("click",function(ev){
 var b=ev.target.closest("[data-edit-family]"),d=ev.target.closest("[data-del-family]"),be=ev.target.closest("[data-edit-expense]"),de=ev.target.closest("[data-del-expense]");
@@ -127,9 +130,12 @@ var creditors=state.families.map(function(f){return {name:f.name,v:Math.max(0,ne
 while(i<debtors.length&&j<creditors.length){var a=Math.min(debtors[i].v,creditors[j].v);if(a>.5)moves.push('<div class="settle"><strong>'+safe(debtors[i].name)+'</strong> به <strong>'+safe(creditors[j].name)+'</strong><div class="muted" style="margin-top:4px">'+money(a)+'</div></div>');debtors[i].v-=a;creditors[j].v-=a;if(debtors[i].v<.5)i++;if(creditors[j].v<.5)j++;}
 $("settlements").innerHTML=moves.length?moves.join(""):'<div class="empty">در حال حاضر همه حساب‌ها تسویه هستند.</div>';
 }
+document.addEventListener("click",function(ev){var op=ev.target.closest("[data-open-event]");if(op)loadEvent(op.dataset.openEvent);});
+$("createEvent").onclick=function(){var name=$("newEventName").value.trim();if(!name)return alert("نام برنامه را وارد کن.");persist();var ev={id:uid(),name:name,families:[],expenses:[]};events.push(ev);$("newEventName").value="";loadEvent(ev.id);document.querySelector('[data-tab="inputs"]').click();};
+$("resetAll").onclick=function(){if(!confirm("مطمئنی؟ تمام برنامه‌ها، خانواده‌ها و هزینه‌ها پاک می‌شوند."))return;if(!confirm("تأیید نهایی: همه اطلاعات پاک شود؟"))return;localStorage.removeItem(KEY);localStorage.removeItem(OLD_KEY);var ev={id:uid(),name:"برنامه اول",families:[],expenses:[]};events=[ev];activeEventId=ev.id;state={families:[],expenses:[]};persist();resetFamilyForm();resetExpenseForm();render();renderEvents();document.querySelector('[data-tab="inputs"]').click();};
 Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"),function(btn){btn.addEventListener("click",function(){Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(x){x.classList.toggle("active",x===btn);});Array.prototype.forEach.call(document.querySelectorAll(".panel"),function(x){x.classList.toggle("active",x.id==="panel-"+btn.dataset.tab);});});});
-try{var old=JSON.parse(localStorage.getItem(KEY)||"null");if(old&&Array.isArray(old.families)&&Array.isArray(old.expenses))state=old;}catch(e){}
-render();
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&Array.isArray(saved.events)&&saved.events.length){events=saved.events;var active=events.find(function(x){return x.id===saved.activeEventId;})||events[0];activeEventId=active.id;state={families:active.families||[],expenses:active.expenses||[]};}else{var old=JSON.parse(localStorage.getItem(OLD_KEY)||"null");var first={id:uid(),name:old&&Array.isArray(old.families)?"برنامه قبلی":"برنامه اول",families:old&&old.families||[],expenses:old&&old.expenses||[]};events=[first];activeEventId=first.id;state={families:first.families,expenses:first.expenses};persist();}}catch(e){var first={id:uid(),name:"برنامه اول",families:[],expenses:[]};events=[first];activeEventId=first.id;state={families:[],expenses:[]};}
+render();renderEvents();
 if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});
 })();
 </script></body></html>
