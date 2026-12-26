@@ -12,12 +12,12 @@ header{display:flex;align-items:center;justify-content:space-between;margin:9px 
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#e9ece7;padding:5px;border-radius:14px;margin-bottom:14px}.tab{background:transparent;color:#626960;padding:11px 5px;font-size:13px;min-height:42px}.tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 5px #00000012}
 .panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:11px 0;box-shadow:0 2px 9px #00000005}
 h2{font-size:16px;margin:0 0 13px}.muted{color:var(--muted);font-size:12px}.total{font-size:26px;font-weight:750;margin-top:5px}
-label{display:block;font-size:13px;color:#555c54;margin:11px 0 6px}input,select{width:100%;min-height:45px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 11px;font:inherit;font-size:15px;color:var(--ink);outline:none}input:focus,select:focus{border-color:#8bb49c;box-shadow:0 0 0 3px #237a5514}
+label{display:block;font-size:13px;color:#555c54;margin:11px 0 6px}input,select{width:100%;min-height:45px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 11px;font:inherit;font-size:15px;color:var(--ink);outline:none;text-align:center}input:focus,select:focus{border-color:#8bb49c;box-shadow:0 0 0 3px #237a5514}
 button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}.primary{background:var(--ink);color:#fff;width:100%;margin-top:13px}.secondary{background:#eff1ed;color:var(--ink)}.danger{color:var(--red);background:#fbefee}.edit{color:#315f9a;background:#edf3fa}.small{padding:6px 9px;min-height:32px;font-size:12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .person,.item,.balance{padding:12px 0;border-bottom:1px solid var(--line)}.person:last-child,.item:last-child,.balance:last-child{border-bottom:0}.personline,.itemtop,.balance{display:flex;justify-content:space-between;align-items:center;gap:8px}.personname,.itemtitle{font-weight:650;font-size:14px}.actions{display:flex;gap:6px;flex-shrink:0}.count{font-size:12px;color:var(--muted);margin-top:4px}
 .empty{color:var(--muted);font-size:13px;text-align:center;padding:17px 4px}.amount{font-weight:700;font-size:14px;white-space:nowrap}.positive{color:var(--green)}.negative{color:var(--red)}
-.countgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.countbox{border:1px solid var(--line);border-radius:10px;padding:7px 8px;min-width:0}.counthead{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:27px}.countname{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.custom-toggle{display:flex;align-items:center;gap:4px;margin:0;color:var(--muted);font-size:11px;white-space:nowrap}.custom-toggle input{width:15px;min-height:15px;height:15px;margin:0;accent-color:var(--green)}.countbox input{min-height:35px;padding:5px 8px;margin-top:6px;font-size:14px}.countbox .count-input[hidden]{display:none}
+.countgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.countbox{border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px}.counthead{display:flex;align-items:center;justify-content:flex-start;gap:5px;min-width:0;flex:1}.countname{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.custom-toggle{display:flex;align-items:center;gap:6px;margin:0;color:var(--muted);font-size:12px;white-space:nowrap}.custom-toggle input{width:17px;min-height:17px;height:17px;margin:0;accent-color:var(--green)}.countbox input{width:58px;min-width:58px;min-height:36px;padding:4px 5px;margin:0;font-size:14px;text-align:center}.countbox .count-input[hidden]{display:none}
 .summary{background:#f2f5f1;border-radius:12px;padding:11px;margin-top:12px;font-size:13px}.settle{background:#f2f5f1;border-radius:11px;padding:11px;margin-top:8px;font-size:13px}
 .foot{text-align:center;color:var(--muted);font-size:11px;line-height:1.8;margin-top:20px}
 @media(max-width:360px){.tab{font-size:11px}.two{grid-template-columns:1fr}}
@@ -80,8 +80,8 @@ if(v!==f.size)custom=true;
 box.innerHTML=state.families.map(function(f){
 return '<div class="countbox"><div class="counthead"><span class="countname">'+safe(f.name)+'</span></div><input class="count-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" id="cnt-'+f.id+'" data-family-count="'+f.id+'" value="'+values[f.id]+'" max="'+f.size+'"></div>';
 }).join("");
-toggle.checked=custom;
-box.hidden=!custom;
+toggle.checked=false;
+box.hidden=true;
 Array.prototype.forEach.call(box.querySelectorAll("[data-family-count]"),function(inp){
 inp.addEventListener("input",preview);
 inp.addEventListener("focus",function(){inp.select();});
@@ -110,7 +110,7 @@ $("saveExpense").onclick=function(){if(!state.families.length)return alert("اب
 var obj={id:editingExpense||uid(),title:$("expenseTitle").value.trim(),amount:amount,payerId:payerId,included:inc.obj};if(editingExpense){var i=state.expenses.findIndex(function(e){return e.id===editingExpense;});if(i>=0)state.expenses[i]=obj;}else state.expenses.push(obj);
 persist();resetExpenseForm();render();};
 $("cancelExpense").onclick=resetExpenseForm;
-$("customCountsToggle").addEventListener("change",function(){var box=$("includedCounts");box.hidden=!this.checked;if(this.checked){Array.prototype.forEach.call(box.querySelectorAll("[data-family-count]"),function(inp){inp.value=family(inp.dataset.familyCount).size;});}preview();});
+$("customCountsToggle").addEventListener("change",function(){var box=$("includedCounts");box.hidden=!this.checked;preview();});
 $("expenseAmount").addEventListener("input",preview);
 document.addEventListener("click",function(ev){
 var b=ev.target.closest("[data-edit-family]"),d=ev.target.closest("[data-del-family]"),be=ev.target.closest("[data-edit-expense]"),de=ev.target.closest("[data-del-expense]");
