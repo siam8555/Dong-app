@@ -37,8 +37,8 @@ button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inheri
 <div class="card"><h2 id="expenseFormTitle">ثبت هزینه جدید</h2>
 <label for="expenseTitle">عنوان هزینه</label><input id="expenseTitle" maxlength="60" placeholder="مثلاً شام، خرید یا تاکسی">
 <div class="two"><div><label for="expenseAmount">مبلغ (تومان)</label><input id="expenseAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="مثلاً ۵۰۰۰۰۰"></div><div><label for="payer">پرداخت‌کننده</label><select id="payer"><option value="">انتخاب خانواده</option></select></div></div>
-<label>افراد حاضر از هر خانواده</label>
-<div id="includedCounts" class="countgrid"></div>
+<label class="custom-toggle" style="font-size:13px;color:var(--ink);margin-top:13px"><input id="customCountsToggle" type="checkbox"> تغییر تعداد افراد خانواده‌ها</label>
+<div id="includedCounts" class="countgrid" hidden></div>
 <div class="summary" id="splitPreview">ابتدا خانواده‌ها را اضافه کن.</div>
 <div class="two"><button class="primary" id="saveExpense" style="margin-top:12px">ثبت هزینه</button><button class="secondary" id="cancelExpense" style="display:none;margin-top:12px">انصراف از ویرایش</button></div>
 </div></section>
@@ -67,22 +67,37 @@ $("expenseList").innerHTML=state.expenses.length?state.expenses.slice().reverse(
 renderAccounts();
 }
 function renderCountInputs(existing){
-var box=$("includedCounts");
-if(!state.families.length){box.innerHTML='<div class="empty">ابتدا خانواده را اضافه کن.</div>';$("splitPreview").textContent="ابتدا خانواده‌ها را اضافه کن.";return;}
-box.innerHTML=state.families.map(function(f){
-var saved=existing&&existing[f.id]!=null?Number(existing[f.id]):f.size;
-if(!Number.isFinite(saved)||saved<=0)saved=f.size;
-saved=Math.min(f.size,Math.max(0,Math.floor(saved)));
-var custom=saved!==f.size;
-return '<div class="countbox"><div class="counthead"><span class="countname">'+safe(f.name)+'</span><label class="custom-toggle"><input type="checkbox" data-custom-toggle="'+f.id+'" '+(custom?'checked':'')+'> تغییر تعداد</label></div><input class="count-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" id="cnt-'+f.id+'" data-family-count="'+f.id+'" value="'+(custom?saved:f.size)+'" max="'+f.size+'" '+(custom?'':'hidden')+'></div>';
-}).join("");
-Array.prototype.forEach.call(box.querySelectorAll("[data-custom-toggle]"),function(toggle){
-toggle.addEventListener("change",function(){var inp=box.querySelector('[data-family-count="'+toggle.dataset.customToggle+'"]');if(toggle.checked){inp.value=family(toggle.dataset.customToggle).size;inp.hidden=false;inp.focus();inp.select();}else{inp.value=family(toggle.dataset.customToggle).size;inp.hidden=true;}preview();});
+var box=$("includedCounts"),toggle=$("customCountsToggle");
+if(!state.families.length){box.innerHTML="";box.hidden=true;toggle.checked=false;$("splitPreview").textContent="ابتدا خانواده‌ها را اضافه کن.";return;}
+var values={},custom=false;
+state.families.forEach(function(f){
+var v=existing&&existing[f.id]!=null?Number(existing[f.id]):f.size;
+if(!Number.isFinite(v))v=f.size;
+v=Math.min(f.size,Math.max(0,Math.floor(v)));
+values[f.id]=v;
+if(v!==f.size)custom=true;
 });
-Array.prototype.forEach.call(box.querySelectorAll("[data-family-count]"),function(inp){inp.addEventListener("input",preview);inp.addEventListener("focus",function(){inp.select();});});
+box.innerHTML=state.families.map(function(f){
+return '<div class="countbox"><div class="counthead"><span class="countname">'+safe(f.name)+'</span></div><input class="count-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" id="cnt-'+f.id+'" data-family-count="'+f.id+'" value="'+values[f.id]+'" max="'+f.size+'"></div>';
+}).join("");
+toggle.checked=custom;
+box.hidden=!custom;
+Array.prototype.forEach.call(box.querySelectorAll("[data-family-count]"),function(inp){
+inp.addEventListener("input",preview);
+inp.addEventListener("focus",function(){inp.select();});
+});
 preview();
 }
-function getIncluded(){var obj={},sum=0;Array.prototype.forEach.call($("includedCounts").querySelectorAll("[data-family-count]"),function(inp){var id=inp.dataset.familyCount,f=family(id),toggle=$("includedCounts").querySelector('[data-custom-toggle="'+id+'"]'),v=f?(toggle&&toggle.checked?Math.max(0,Math.min(f.size,Math.floor(Number(inp.value)||0))):f.size):0;inp.value=v;obj[id]=v;sum+=v;});return {obj:obj,sum:sum};}
+function getIncluded(){
+var obj={},sum=0,active=$("customCountsToggle").checked;
+state.families.forEach(function(f){
+var inp=$("includedCounts").querySelector('[data-family-count="'+f.id+'"]');
+var v=active&&inp?Math.max(0,Math.min(f.size,Math.floor(Number(inp.value)||0))):f.size;
+if(inp)inp.value=v;
+obj[f.id]=v;sum+=v;
+});
+return {obj:obj,sum:sum};
+}
 function preview(){var x=getIncluded(),amount=Math.max(0,Number($("expenseAmount").value)||0);$("splitPreview").textContent=x.sum?("تعداد کل افراد: "+x.sum.toLocaleString("fa-IR")+" نفر · سهم هر نفر: "+money(amount/x.sum)):"برای تقسیم این هزینه، تعداد افراد را بیشتر از صفر وارد کن.";}
 function resetFamilyForm(){editingFamily=null;$("familyName").value="";$("familySize").value="1";$("familyFormTitle").textContent="افزودن فرد یا خانواده";$("saveFamily").textContent="افزودن خانواده";$("cancelFamily").style.display="none";}
 function resetExpenseForm(){editingExpense=null;$("expenseTitle").value="";$("expenseAmount").value="";$("payer").value="";$("expenseFormTitle").textContent="ثبت هزینه جدید";$("saveExpense").textContent="ثبت هزینه";$("cancelExpense").style.display="none";renderCountInputs();}
@@ -95,6 +110,7 @@ $("saveExpense").onclick=function(){if(!state.families.length)return alert("اب
 var obj={id:editingExpense||uid(),title:$("expenseTitle").value.trim(),amount:amount,payerId:payerId,included:inc.obj};if(editingExpense){var i=state.expenses.findIndex(function(e){return e.id===editingExpense;});if(i>=0)state.expenses[i]=obj;}else state.expenses.push(obj);
 persist();resetExpenseForm();render();};
 $("cancelExpense").onclick=resetExpenseForm;
+$("customCountsToggle").addEventListener("change",function(){var box=$("includedCounts");box.hidden=!this.checked;if(this.checked){Array.prototype.forEach.call(box.querySelectorAll("[data-family-count]"),function(inp){inp.value=family(inp.dataset.familyCount).size;});}preview();});
 $("expenseAmount").addEventListener("input",preview);
 document.addEventListener("click",function(ev){
 var b=ev.target.closest("[data-edit-family]"),d=ev.target.closest("[data-del-family]"),be=ev.target.closest("[data-edit-expense]"),de=ev.target.closest("[data-del-expense]");
