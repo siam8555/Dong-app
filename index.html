@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="دنگ">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>دنگ | محاسبه هزینه‌ها</title>
+  <style>
+    :root { color-scheme: light; --bg:#f7f7f5; --card:#fff; --ink:#20211f; --muted:#777a75; --line:#e9e9e5; --green:#237a55; --red:#b34a43; --soft:#eef5f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Tahoma,sans-serif; }
+    main { width:min(100%,560px); margin:auto; padding: max(20px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
+    header { display:flex; align-items:center; justify-content:space-between; margin:10px 2px 22px; }
+    h1 { font-size:28px; margin:0; letter-spacing:-.5px; } .sub { color:var(--muted); font-size:13px; margin-top:5px; }
+    .pill { font-size:12px; color:var(--green); background:var(--soft); padding:7px 10px; border-radius:20px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin:12px 0; box-shadow:0 2px 10px #00000005; }
+    h2 { font-size:16px; margin:0 0 14px; }
+    .total { font-size:28px; font-weight:750; margin-top:5px; }
+    .muted { color:var(--muted); font-size:12px; }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    label { display:block; font-size:13px; color:#555851; margin:11px 0 6px; }
+    input, select { width:100%; min-height:46px; border:1px solid var(--line); background:#fff; border-radius:12px; padding:10px 12px; font:inherit; font-size:15px; color:var(--ink); outline:none; }
+    input:focus,select:focus { border-color:#8bb49c; box-shadow:0 0 0 3px #237a5514; }
+    button { border:0; border-radius:12px; padding:12px 15px; min-height:44px; font:inherit; font-size:14px; font-weight:650; cursor:pointer; }
+    .primary { background:var(--ink); color:#fff; width:100%; margin-top:13px; }
+    .secondary { background:#f0f1ed; color:var(--ink); }
+    .danger { color:var(--red); background:#fbefee; padding:7px 10px; min-height:34px; font-size:12px; }
+    .people { display:flex; flex-wrap:wrap; gap:8px; }
+    .person { display:flex; align-items:center; gap:7px; background:#f3f4f1; border-radius:20px; padding:7px 10px; font-size:13px; }
+    .person button { background:transparent; color:var(--muted); padding:0 2px; min-height:auto; font-size:17px; }
+    .checklist { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:7px; }
+    .check { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:11px; padding:10px; font-size:13px; }
+    .check input { width:17px; min-height:17px; margin:0; accent-color:var(--green); }
+    .item { padding:12px 0; border-bottom:1px solid var(--line); }
+    .item:last-child { border-bottom:0; padding-bottom:0; }
+    .item-title { font-size:14px; font-weight:650; }
+    .amount { font-size:14px; font-weight:700; white-space:nowrap; }
+    .balance { padding:11px 0; border-bottom:1px solid var(--line); }
+    .balance:last-child { border:0; }
+    .positive { color:var(--green); } .negative { color:var(--red); }
+    .settle { background:#f6f7f4; border-radius:12px; padding:12px; margin-top:8px; font-size:13px; }
+    .empty { color:var(--muted); font-size:13px; text-align:center; padding:16px 4px; }
+    .foot { text-align:center; color:var(--muted); font-size:11px; margin-top:20px; line-height:1.8; }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    @media (max-width:360px) { .two { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>دنگ</h1><div class="sub">تقسیم ساده و منصفانه هزینه‌ها</div></div>
+    <span class="pill">آفلاین</span>
+  </header>
+
+  <section class="card">
+    <div class="muted">مجموع هزینه‌های ثبت‌شده</div>
+    <div class="total" id="grandTotal">۰ تومان</div>
+    <div class="muted" id="expenseCount">هنوز هزینه‌ای ثبت نشده</div>
+  </section>
+
+  <section class="card">
+    <h2>۱. افراد</h2>
+    <div class="two">
+      <input id="personName" maxlength="30" placeholder="نام شخص">
+      <button class="secondary" id="addPerson">افزودن فرد</button>
+    </div>
+    <div class="people" id="peopleList" style="margin-top:13px"></div>
+  </section>
+
+  <section class="card">
+    <h2>۲. ثبت هزینه</h2>
+    <label for="expenseTitle">عنوان هزینه</label>
+    <input id="expenseTitle" maxlength="50" placeholder="مثلاً شام، خرید، تاکسی">
+    <div class="two">
+      <div><label for="expenseAmount">مبلغ (تومان)</label><input id="expenseAmount" inputmode="numeric" type="number" min="1" step="1" placeholder="مثلاً ۵۰۰۰۰۰"></div>
+      <div><label for="payer">پرداخت‌کننده</label><select id="payer"><option value="">ابتدا فرد اضافه کن</option></select></div>
+    </div>
+    <label>این هزینه بین چه کسانی تقسیم شود؟</label>
+    <div class="checklist" id="splitPeople"></div>
+    <button class="primary" id="addExpense">ثبت هزینه</button>
+  </section>
+
+  <section class="card">
+    <div class="row"><h2 style="margin:0">۳. هزینه‌ها</h2><button class="danger" id="clearExpenses">حذف هزینه‌ها</button></div>
+    <div id="expenseList"></div>
+  </section>
+
+  <section class="card">
+    <h2>۴. وضعیت حساب افراد</h2>
+    <div id="balances"></div>
+    <h2 style="margin:18px 0 8px">تسویه پیشنهادی</h2>
+    <div id="settlements"></div>
+  </section>
+
+  <div class="row" style="margin-top:14px">
+    <button class="secondary" id="exportData">خروجی پشتیبان</button>
+    <button class="secondary" id="importButton">بازیابی پشتیبان</button>
+    <input id="importFile" type="file" accept="application/json" hidden>
+  </div>
+  <div class="foot">اطلاعات فقط در حافظه همین مرورگر ذخیره می‌شود.<br>برای جلوگیری از پاک‌شدن اطلاعات، هرچند وقت یک‌بار خروجی پشتیبان بگیر.</div>
+</main>
+<script>
+(() => {
+  const KEY = 'dang-simple-v1';
+  const $ = id => document.getElementById(id);
+  const fmt = n => Math.round(n).toLocaleString('fa-IR') + ' تومان';
+  const num = v => Math.max(0, Math.round(Number(v) || 0));
+  let state = { people: [], expenses: [] };
+  try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && Array.isArray(saved.people) && Array.isArray(saved.expenses)) state = saved; } catch(e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) { alert('ذخیره‌سازی انجام نشد؛ فضای مرورگر را بررسی کن.'); } };
+  const safe = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function render() {
+    $('peopleList').innerHTML = state.people.length ? state.people.map(p => `<span class="person">${safe(p.name)} <button aria-label="حذف ${safe(p.name)}" data-remove-person="${p.id}">×</button></span>`).join('') : '<div class="empty">هنوز فردی اضافه نشده است.</div>';
+    $('payer').innerHTML = state.people.length ? state.people.map(p => `<option value="${p.id}">${safe(p.name)}</option>`).join('') : '<option value="">ابتدا فرد اضافه کن</option>';
+    $('splitPeople').innerHTML = state.people.map(p => `<label class="check"><input type="checkbox" value="${p.id}" checked> ${safe(p.name)}</label>`).join('') || '<div class="empty">ابتدا افراد را اضافه کن.</div>';
+    const total = state.expenses.reduce((s,e) => s + e.amount, 0);
+    $('grandTotal').textContent = fmt(total);
+    $('expenseCount').textContent = `${state.expenses.length.toLocaleString('fa-IR')} هزینه ثبت شده`;
+    $('expenseList').innerHTML = state.expenses.length ? [...state.expenses].reverse().map(e => {
+      const payer = state.people.find(p => p.id === e.payerId);
+      return `<div class="item"><div class="row"><div><div class="item-title">${safe(e.title || 'هزینه بدون عنوان')}</div><div class="muted">${payer ? safe(payer.name) : 'فرد حذف‌شده'} پرداخت کرده · سهم ${e.splitIds.length.toLocaleString('fa-IR')} نفر</div></div><div class="amount">${fmt(e.amount)}</div></div><div style="text-align:left;margin-top:7px"><button class="danger" data-remove-expense="${e.id}">حذف</button></div></div>`;
+    }).join('') : '<div class="empty">هزینه‌ای ثبت نشده است.</div>';
+    const balances = Object.fromEntries(state.people.map(p => [p.id, 0]));
+    for (const e of state.expenses) {
+      if (!(e.splitIds || []).length) continue;
+      const share = e.amount / e.splitIds.length;
+      if (balances[e.payerId] !== undefined) balances[e.payerId] += e.amount;
+      for (const id of e.splitIds) if (balances[id] !== undefined) balances[id] -= share;
+    }
+    $('balances').innerHTML = state.people.length ? state.people.map(p => {
+      const b = balances[p.id] || 0;
+      const cls = b > .5 ? 'positive' : b < -.5 ? 'negative' : '';
+      const status = b > .5 ? 'طلبکار' : b < -.5 ? 'بدهکار' : 'تسویه';
+      return `<div class="row balance"><span>${safe(p.name)} <span class="muted">· ${status}</span></span><strong class="${cls}">${b > .5 ? '+' : ''}${fmt(Math.abs(b))}</strong></div>`;
+    }).join('') : '<div class="empty">برای دیدن حساب‌ها، افراد را اضافه کن.</div>';
+    const creditors = state.people.map(p => ({id:p.id,name:p.name,v:balances[p.id] || 0})).filter(x => x.v > .5).map(x=>({...x,v:x.v}));
+    const debtors = state.people.map(p => ({id:p.id,name:p.name,v:-(balances[p.id] || 0)})).filter(x => x.v > .5);
+    const moves = [];
+    let i=0,j=0;
+    while(i<debtors.length && j<creditors.length) {
+      const amount = Math.min(debtors[i].v, creditors[j].v);
+      if (amount > .5) moves.push(`<div class="settle"><strong>${safe(debtors[i].name)}</strong> ← <strong>${safe(creditors[j].name)}</strong><div class="muted" style="margin-top:4px">${fmt(amount)}</div></div>`);
+      debtors[i].v -= amount; creditors[j].v -= amount;
+      if (debtors[i].v < .5) i++;
+      if (creditors[j].v < .5) j++;
+    }
+    $('settlements').innerHTML = moves.length ? moves.join('') : '<div class="empty">در حال حاضر همه تسویه هستند.</div>';
+  }
+  $('addPerson').onclick = () => {
+    const name = $('personName').value.trim();
+    if (!name) return alert('نام فرد را وارد کن.');
+    if (state.people.some(p => p.name.toLocaleLowerCase() === name.toLocaleLowerCase())) return alert('این نام قبلاً اضافه شده است.');
+    state.people.push({id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()), name});
+    $('personName').value = ''; save(); render();
+  };
+  $('personName').addEventListener('keydown', e => { if(e.key==='Enter') $('addPerson').click(); });
+  $('addExpense').onclick = () => {
+    if (!state.people.length) return alert('ابتدا افراد را اضافه کن.');
+    const amount = num($('expenseAmount').value), payerId = $('payer').value;
+    const splitIds = [...$('splitPeople').querySelectorAll('input:checked')].map(x=>x.value);
+    if (!amount) return alert('مبلغ معتبر وارد کن.');
+    if (!payerId) return alert('پرداخت‌کننده را انتخاب کن.');
+    if (!splitIds.length) return alert('حداقل یک نفر را برای تقسیم هزینه انتخاب کن.');
+    state.expenses.push({id:String(Date.now()+Math.random()), title:$('expenseTitle').value.trim(), amount, payerId, splitIds});
+    $('expenseTitle').value=''; $('expenseAmount').value=''; save(); render();
+  };
+  document.addEventListener('click', e => {
+    const rp = e.target.closest('[data-remove-person]');
+    const re = e.target.closest('[data-remove-expense]');
+    if (rp) {
+      const id = rp.dataset.removePerson;
+      if (state.expenses.some(x => x.payerId === id || x.splitIds.includes(id))) return alert('این فرد در هزینه‌های ثبت‌شده حضور دارد. ابتدا هزینه‌های مرتبط را حذف کن.');
+      if (confirm('این فرد حذف شود؟')) { state.people = state.people.filter(p=>p.id!==id); save(); render(); }
+    }
+    if (re && confirm('این هزینه حذف شود؟')) { state.expenses = state.expenses.filter(x=>x.id!==re.dataset.removeExpense); save(); render(); }
+  });
+  $('clearExpenses').onclick = () => { if(state.expenses.length && confirm('همه هزینه‌ها حذف شوند؟')) { state.expenses=[]; save(); render(); } };
+  $('exportData').onclick = () => {
+    const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='dang-backup.json'; a.click(); URL.revokeObjectURL(a.href);
+  };
+  $('importButton').onclick = () => $('importFile').click();
+  $('importFile').onchange = async e => {
+    const file=e.target.files[0]; if(!file) return;
+    try {
+      const data=JSON.parse(await file.text());
+      if(!Array.isArray(data.people)||!Array.isArray(data.expenses)) throw new Error();
+      state=data; save(); render(); alert('پشتیبان بازیابی شد.');
+    } catch(err) { alert('فایل پشتیبان معتبر نیست.'); }
+    e.target.value='';
+  };
+  render();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
