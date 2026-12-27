@@ -57,7 +57,7 @@ main{padding-top:max(20px,env(safe-area-inset-top));}
  transition:background .18s ease,color .18s ease,box-shadow .18s ease;
 }
 .tab svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.expense-card #customCountsToggle .chevron{width:12px;height:12px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.expense-card #customCountsToggle .chevron{width:16px;height:16px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
 .tab span{line-height:1.35}
 .tab.active{
  color:#fff;background:linear-gradient(145deg,#087d77,#15536a);
@@ -122,7 +122,7 @@ button:active{transform:scale(.985)}
 <div class="card expense-card"><h2 id="expenseFormTitle">ثبت هزینه جدید</h2>
 <label for="expenseTitle">عنوان هزینه</label><input id="expenseTitle" maxlength="60" placeholder="مثلاً شام، خرید یا تاکسی">
 <label>پرداخت‌کنندگان و مبلغ پرداختی هرکدام</label><div id="payerRows" class="payer-wrap"></div><button class="primary small" id="addPayer" type="button" style="width:auto;margin-top:8px">＋ افزودن پرداخت‌کننده</button>
-<button class="primary small" id="customCountsToggle" type="button" aria-expanded="false">تنظیم تعداد افراد در تقسیم هزینه   ⌄<span aria-hidden="true"></span></button>
+<button class="primary small" id="customCountsToggle" type="button" aria-expanded="false">تنظیم تعداد افراد در تقسیم هزینه ⌄<span aria-hidden="true"></span></button>
 <div id="includedCounts" class="countgrid" hidden></div>
 <div class="summary" id="splitPreview">ابتدا خانواده‌ها را اضافه کن.</div>
 <div class="two"><button class="primary" id="saveExpense" style="margin-top:12px">ثبت هزینه</button><button class="secondary" id="cancelExpense" style="display:none;margin-top:12px">انصراف از ویرایش</button></div>
