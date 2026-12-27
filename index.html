@@ -130,6 +130,24 @@ button:active{transform:scale(.985)}
 .expense-details-total{font-size:13px;white-space:nowrap;margin:0;flex:none}
 .expense-details-divider{height:1px;background:#dce8ec;margin:9px 0 7px}
 #expenseDetailsIncluded .expense-details-row{border-bottom:0;padding:3px 0}
+/* Inputs: clearer spacing and a more compact included-family grid */
+.expense-card #addPayer{margin-bottom:5px!important}
+.expense-card #customCountsToggle{margin-top:13px!important}
+.countgrid{gap:5px;margin-top:7px}
+.countbox{min-height:38px;padding:3px 6px;gap:6px;border-radius:9px}
+.countname{font-size:11px;line-height:1.3}
+.countbox input{width:48px;min-width:48px;min-height:29px;height:29px;padding:2px 4px;font-size:12px!important;border-radius:8px}
+/* The live split preview is intentionally hidden; calculation logic remains intact. */
+#splitPreview{display:none!important}
+/* Keep each expense title, amount and actions on one horizontal line. */
+.expense-side-actions{display:contents}
+.expense-title-wrap{flex:1;min-width:0}
+#expenseList .itemtop{gap:7px;flex-wrap:nowrap}
+#expenseList .itemtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#expenseList .amount{font-size:12px;flex:none}
+#expenseList .expense-row-actions{flex:none;gap:4px}
+#expenseList .expense-row-actions .small{padding:4px 6px;min-height:25px;font-size:10px}
+
 
 </style></head>
 <body><main>
@@ -146,7 +164,7 @@ button:active{transform:scale(.985)}
 <div class="card expense-card"><h2 id="expenseFormTitle">ثبت هزینه جدید</h2>
 <label for="expenseTitle">عنوان هزینه</label><input id="expenseTitle" maxlength="60" placeholder="مثلاً شام، خرید یا تاکسی">
 <label>پرداخت‌کنندگان و مبلغ پرداختی هرکدام</label><div id="payerRows" class="payer-wrap"></div><button class="primary small" id="addPayer" type="button" style="width:auto;margin-top:8px">＋ افزودن پرداخت‌کننده</button>
-<button class="primary small" id="customCountsToggle" type="button" aria-expanded="false">تنظیم تعداد افراد در تقسیم هزینه ⌄<span aria-hidden="true"></span></button>
+<button class="primary small" id="customCountsToggle" type="button" aria-expanded="false">تنظیم افراد مشمول هزینه<span aria-hidden="true"></span></button>
 <div id="includedCounts" class="countgrid" hidden></div>
 <div class="summary" id="splitPreview">ابتدا خانواده‌ها را اضافه کن.</div>
 <div class="two"><button class="primary" id="saveExpense" style="margin-top:12px">ثبت هزینه</button><button class="secondary" id="cancelExpense" style="display:none;margin-top:12px">انصراف از ویرایش</button></div>
@@ -180,7 +198,7 @@ $("expenseCount").textContent=state.expenses.length.toLocaleString("fa-IR")+" ه
 $("familyList").innerHTML=state.families.length?state.families.map(function(f){return '<div class="person"><div class="personline"><div><div class="personname">'+safe(f.name)+'</div><div class="count">'+Number(f.size)+' نفر در خانواده</div></div><div class="actions"><button class="edit small" data-edit-family="'+f.id+'">ویرایش</button><button class="danger small" data-del-family="'+f.id+'">حذف</button></div></div></div>';}).join(""):'<div class="empty">هنوز خانواده‌ای اضافه نشده است.</div>';
 
 renderCountInputs();
-$("expenseList").innerHTML=state.expenses.length?state.expenses.slice().reverse().map(function(e){return '<div class="item"><div class="itemtop"><div class="expense-title-wrap"><button class="expense-info" type="button" data-expense-details="'+e.id+'" aria-label="نمایش جزئیات هزینه">!</button><div class="itemtitle">'+safe(e.title||"هزینه بدون عنوان")+'</div></div><div class="expense-side-actions"><div class="amount">'+money(e.amount)+'</div><div class="actions"><button class="edit small" data-edit-expense="'+e.id+'">ویرایش</button><button class="danger small" data-del-expense="'+e.id+'">حذف</button></div></div></div></div>';}).join(""):'<div class="empty">هنوز هزینه‌ای ثبت نشده است.</div>';
+$("expenseList").innerHTML=state.expenses.length?state.expenses.slice().reverse().map(function(e){return '<div class="item"><div class="itemtop"><div class="expense-title-wrap"><button class="expense-info" type="button" data-expense-details="'+e.id+'" aria-label="نمایش جزئیات هزینه">!</button><div class="itemtitle">'+safe(e.title||"هزینه بدون عنوان")+'</div></div><div class="amount">'+money(e.amount)+'</div><div class="actions expense-row-actions"><button class="edit small" data-edit-expense="'+e.id+'">ویرایش</button><button class="danger small" data-del-expense="'+e.id+'">حذف</button></div></div></div>';}).join(""):'<div class="empty">هنوز هزینه‌ای ثبت نشده است.</div>';
 renderAccounts();
 }
 function renderCountInputs(existing){
@@ -197,7 +215,7 @@ if(v!==f.size)custom=true;
 box.innerHTML=state.families.map(function(f){
 return '<div class="countbox"><div class="counthead"><span class="countname">'+safe(f.name)+'</span></div><input class="count-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" id="cnt-'+f.id+'" data-family-count="'+f.id+'" value="'+values[f.id]+'" max="'+f.size+'"></div>';
 }).join("");
-toggle.setAttribute("aria-expanded","false");toggle.innerHTML='<span>تنظیم تعداد افراد در تقسیم هزینه</span><span class="chevron" aria-hidden="true">⌄</span>';
+toggle.setAttribute("aria-expanded","false");toggle.innerHTML='<span>تنظیم افراد مشمول هزینه</span><span class="chevron" aria-hidden="true">⌄</span>';
 box.hidden=true;
 Array.prototype.forEach.call(box.querySelectorAll("[data-family-count]"),function(inp){
 inp.addEventListener("input",function(){var d=digits(inp.value);inp.value=d;preview();});
