@@ -28,10 +28,10 @@ button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inheri
 <button class="tab active" data-tab="events">برنامه‌ها</button><button class="tab" data-tab="inputs">ورودی‌ها</button><button class="tab" data-tab="expenses">هزینه‌ها</button><button class="tab" data-tab="accounts">وضعیت حساب افراد</button>
 </div>
 <section class="panel" id="panel-inputs">
-<div class="card"><div class="muted">برنامه فعال: <strong id="activeEventName">—</strong></div></div><div class="card"><div class="muted">مجموع هزینه‌ها</div><div class="total" id="grandTotal">۰ تومان</div><div class="muted" id="expenseCount">۰ هزینه ثبت شده</div></div>
+<div class="card"><div class="muted">برنامه فعال: <strong id="activeEventName">—</strong></div></div><div class="card"><div class="muted">تعداد هزینه‌های ثبت‌شده</div><div class="total" id="expenseCount">۰</div></div>
 <div class="card family-card"><h2 id="familyFormTitle">افزودن فرد یا خانواده</h2>
 <div class="two"><div><label for="familyName">نام نمایشی</label><input id="familyName" maxlength="35" placeholder="مثلاً علی"></div><div><label for="familySize">تعداد اعضای خانواده</label><input id="familySize" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" min="1" max="50" value="1"></div></div>
-<div class="muted" style="margin-top:7px">تعداد کل اعضای خانواده را وارد کن؛ نیازی به ثبت نام اعضا نیست.</div>
+
 <div class="two" style="margin-top:10px"><button class="primary" id="saveFamily" style="margin:0">افزودن خانواده</button><button class="secondary" id="cancelFamily" style="display:none">انصراف از ویرایش</button></div>
 <div id="familyList" style="margin-top:8px"></div></div>
 <div class="card expense-card"><h2 id="expenseFormTitle">ثبت هزینه جدید</h2>
@@ -44,7 +44,7 @@ button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inheri
 </div></section>
 <section class="panel" id="panel-expenses"><div class="card"><div class="itemtop expense-list-head"><h2 style="margin:0">فهرست هزینه‌ها</h2><strong id="expenseTotalSmall" class="amount">۰ تومان</strong></div><div id="expenseList"></div></div></section>
 <section class="panel" id="panel-accounts"><div class="card"><div class="muted">مجموع هزینه‌های ثبت‌شده</div><div class="total" id="accountTotal">۰ تومان</div><h2 style="margin-top:18px">مانده حساب هر خانواده</h2><div id="balances" style="margin-top:8px"></div></div><div class="card"><h2>تسویه پیشنهادی</h2><div id="settlements"></div></div></section>
-<section class="panel active" id="panel-events"><div class="card"><h2>برنامه‌ها و دورهمی‌ها</h2><div class="muted">برای هر کافه، رستوران یا گردش، خانواده‌ها و هزینه‌های جداگانه ثبت کن؛ برنامه‌های قبلی محفوظ می‌مانند.</div><label for="newEventName">نام برنامه جدید</label><input id="newEventName" maxlength="50" placeholder="مثلاً کافه این هفته"><button class="primary" id="createEvent">ایجاد برنامه جدید</button><div id="eventList" style="margin-top:12px"></div></div><div class="foot">سازنده: علی بهادری</div></section>
+<section class="panel active" id="panel-events"><div class="card"><h2>برنامه‌ها و دورهمی‌ها</h2><label for="newEventName">نام برنامه جدید</label><input id="newEventName" maxlength="50" placeholder="مثلاً کافه این هفته"><button class="primary" id="createEvent">ایجاد برنامه جدید</button><div id="eventList" style="margin-top:12px"></div></div><div class="foot">سازنده: علی بهادری</div></section>
 </main>
 <script>
 (function(){
@@ -58,14 +58,14 @@ function grouped(v){var d=digits(v);return d?Number(d).toLocaleString("en-US"): 
 function money(n){return Math.round(n||0).toLocaleString("fa-IR")+" تومان";}
 function safe(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function persist(){try{var ev=events.find(function(x){return x.id===activeEventId;});if(ev){ev.families=state.families;ev.expenses=state.expenses;}localStorage.setItem(KEY,JSON.stringify({events:events,activeEventId:activeEventId}));}catch(e){alert("ذخیره اطلاعات انجام نشد. فضای مرورگر را بررسی کن.");}}
-function renderEvents(){var html="";events.forEach(function(ev){html+='<div class="person"><div class="personline"><div style="flex:1;min-width:0"><input type="text" maxlength="50" value="'+safe(ev.name)+'" data-event-name="'+ev.id+'" aria-label="نام برنامه" style="min-height:34px;padding:5px 8px;font-size:13px;text-align:right"><div class="count">'+(ev.families||[]).length+' خانواده · '+(ev.expenses||[]).length+' هزینه</div></div><div class="actions"><button class="edit small" data-open-event="'+ev.id+'">'+(ev.id===activeEventId?'برنامه فعال · ورود':'انتخاب برنامه')+'</button><button class="danger small" data-delete-event="'+ev.id+'">حذف</button></div></div></div>';});$("eventList").innerHTML=html||'<div class="empty">هنوز برنامه‌ای ثبت نشده است.</div>';var active=events.find(function(x){return x.id===activeEventId;});$("activeEventName").textContent=active?active.name:"—";}
+function renderEvents(){var html="";events.forEach(function(ev){html+='<div class="person"><div class="personline"><div style="flex:1;min-width:0;display:flex;align-items:center;gap:8px"><input type="text" maxlength="50" value="'+safe(ev.name)+'" data-event-name="'+ev.id+'" aria-label="نام برنامه" style="flex:1;min-width:0;min-height:34px;padding:5px 8px;font-size:13px;text-align:right"><div class="count" style="margin:0;white-space:nowrap">'+(ev.families||[]).length+' خانواده · '+(ev.expenses||[]).length+' هزینه</div></div><div class="actions"><button class="edit small" data-open-event="'+ev.id+'">'+(ev.id===activeEventId?'برنامه فعال · ورود':'انتخاب برنامه')+'</button><button class="danger small" data-delete-event="'+ev.id+'">حذف</button></div></div></div>';});$("eventList").innerHTML=html||'<div class="empty">هنوز برنامه‌ای ثبت نشده است.</div>';var active=events.find(function(x){return x.id===activeEventId;});$("activeEventName").textContent=active?active.name:"—";}
 function loadEvent(id){var ev=events.find(function(x){return x.id===id;});if(!ev)return;activeEventId=id;state={families:ev.families||[],expenses:ev.expenses||[]};resetFamilyForm();resetExpenseForm();persist();render();renderEvents();renderPayerRows([]);}
 function total(){return state.expenses.reduce(function(s,e){return s+(Number(e.amount)||0);},0);}
 function family(id){return state.families.find(function(f){return f.id===id;});}
 function render(){
 var active=events.find(function(x){return x.id===activeEventId;});$("activeEventName").textContent=active?active.name:"—";
 var t=total();$("grandTotal").textContent=money(t);$("accountTotal").textContent=money(t);$("expenseTotalSmall").textContent=money(t);
-$("expenseCount").textContent=state.expenses.length.toLocaleString("fa-IR")+" هزینه ثبت شده";
+$("expenseCount").textContent=state.expenses.length.toLocaleString("fa-IR");
 $("familyList").innerHTML=state.families.length?state.families.map(function(f){return '<div class="person"><div class="personline"><div><div class="personname">'+safe(f.name)+'</div><div class="count">'+Number(f.size)+' نفر در خانواده</div></div><div class="actions"><button class="edit small" data-edit-family="'+f.id+'">ویرایش</button><button class="danger small" data-del-family="'+f.id+'">حذف</button></div></div></div>';}).join(""):'<div class="empty">هنوز خانواده‌ای اضافه نشده است.</div>';
 
 renderCountInputs();
