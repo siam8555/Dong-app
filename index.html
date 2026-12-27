@@ -157,10 +157,9 @@ button:active{transform:scale(.985)}
 #expense-card #includedCounts{margin-top:15px!important}
 /* Compact expense count beside the save button. */
 .expense-save-row{display:flex;align-items:center;gap:10px;margin-top:0}
-.expense-save-row #saveExpense{flex:1;min-width:0}
-.expense-count-inline{flex:none;color:var(--green);font-size:11px;font-weight:650;white-space:nowrap;direction:rtl}
-.expense-card #customCountsToggle{display:flex;align-items:center;justify-content:center;min-height:34px;padding:5px 10px}
-.expense-card #customCountsToggle .chevron{font-size:15px;line-height:1}
+.expense-save-row #saveExpense{flex:0 0 calc(50% - 5px);width:calc(50% - 5px);min-width:0}
+.expense-count-inline{flex:none;color:var(--green);font-size:11px;font-weight:650;white-space:nowrap;direction:rtl;text-align:center}
+.expense-card #customCountsToggle{display:block;min-height:28px;padding:5px 8px}
 
 .expense-card #saveExpense,.expense-card #cancelExpense{margin-top:24px!important}
 
@@ -180,7 +179,7 @@ button:active{transform:scale(.985)}
 <div class="card expense-card"><h2 id="expenseFormTitle">ثبت هزینه جدید</h2>
 <label for="expenseTitle">عنوان هزینه</label><input id="expenseTitle" maxlength="60" placeholder="مثلاً شام، خرید یا تاکسی">
 <label>پرداخت‌کنندگان و مبلغ پرداختی هرکدام</label><div id="payerRows" class="payer-wrap"></div><button class="primary small" id="addPayer" type="button" style="width:auto;margin-top:8px">＋ افزودن پرداخت‌کننده</button>
-<button class="primary small" id="customCountsToggle" type="button" aria-expanded="false" aria-label="نمایش افراد مشمول هزینه"><span class="chevron" aria-hidden="true">⌄</span></button>
+<button class="primary small" id="customCountsToggle" type="button" aria-expanded="false" aria-label="افراد مشمول هزینه"></button>
 <div id="includedCounts" class="countgrid" hidden></div>
 <div class="summary" id="splitPreview">ابتدا خانواده‌ها را اضافه کن.</div>
 <div class="expense-save-row"><button class="primary" id="saveExpense" style="margin-top:12px">ثبت هزینه</button><span id="expenseCount" class="expense-count-inline"></span></div><button class="secondary" id="cancelExpense" style="display:none;margin-top:10px;width:100%">انصراف از ویرایش</button>
@@ -210,7 +209,7 @@ function family(id){return state.families.find(function(f){return f.id===id;});}
 function render(){
 var active=events.find(function(x){return x.id===activeEventId;});$("activeProgramTitle").textContent=active?active.name:"برنامه‌ای انتخاب نشده";
 var t=total();$("grandTotal").textContent=money(t);$("accountTotal").textContent=money(t);$("expenseTotalSmall").textContent=money(t);
-$("expenseCount").textContent=state.expenses.length===1?"یک هزینه ثبت شد":state.expenses.length.toLocaleString("fa-IR")+" هزینه ثبت شد";
+$("expenseCount").textContent=state.expenses.length.toLocaleString("fa-IR")+" هزینه ثبت شد";
 $("familyList").innerHTML=state.families.length?state.families.map(function(f){return '<div class="person"><div class="personline"><div><div class="personname">'+safe(f.name)+'</div><div class="count">'+Number(f.size)+' نفر در خانواده</div></div><div class="actions"><button class="edit small" data-edit-family="'+f.id+'">ویرایش</button><button class="danger small" data-del-family="'+f.id+'">حذف</button></div></div></div>';}).join(""):'<div class="empty">هنوز خانواده‌ای اضافه نشده است.</div>';
 
 renderCountInputs();
@@ -231,7 +230,7 @@ if(v!==f.size)custom=true;
 box.innerHTML=state.families.map(function(f){
 return '<div class="countbox"><div class="counthead"><span class="countname">'+safe(f.name)+'</span></div><input class="count-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" id="cnt-'+f.id+'" data-family-count="'+f.id+'" value="'+values[f.id]+'" max="'+f.size+'"></div>';
 }).join("");
-toggle.setAttribute("aria-expanded","false");toggle.innerHTML='<span class="chevron" aria-hidden="true">⌄</span>';
+toggle.setAttribute("aria-expanded","false");toggle.innerHTML="";
 box.hidden=true;
 Array.prototype.forEach.call(box.querySelectorAll("[data-family-count]"),function(inp){
 inp.addEventListener("input",function(){var d=digits(inp.value);inp.value=d;preview();});
