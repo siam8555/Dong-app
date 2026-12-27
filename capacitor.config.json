@@ -1,0 +1,9 @@
+{
+  "appId": "com.siam8555.dong",
+  "appName": "دنگ",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
