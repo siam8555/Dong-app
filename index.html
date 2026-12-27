@@ -149,6 +149,11 @@ button:active{transform:scale(.985)}
 #expenseList .expense-row-actions .small{padding:4px 6px;min-height:25px;font-size:10px}
 /* Add breathing room around the included-family dropdown and before saving. */
 #includedCounts{margin-top:15px!important}
+/* Match payer selector and payment amount fields; align amount field to the form's left edge. */
+.payer-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:start}
+.payer-row select,.payer-row input{width:100%;min-width:0;min-height:37px;height:37px;padding:6px 7px;font-size:13px;border-radius:9px}
+.payer-row [data-remove-payer]{grid-column:1/-1;justify-self:start;min-height:25px;padding:4px 8px}
+
 #expense-card #includedCounts{margin-top:15px!important}
 .expense-card #saveExpense,.expense-card #cancelExpense{margin-top:24px!important}
 
