@@ -28,10 +28,9 @@ button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inheri
 <button class="tab active" data-tab="events">برنامه‌ها</button><button class="tab" data-tab="inputs">ورودی‌ها</button><button class="tab" data-tab="expenses">هزینه‌ها</button><button class="tab" data-tab="accounts">وضعیت حساب افراد</button>
 </div>
 <section class="panel" id="panel-inputs">
-<div class="card"><div class="muted">برنامه فعال: <strong id="activeEventName">—</strong></div></div><div class="card"><div class="muted">مجموع هزینه‌ها</div><div class="total" id="grandTotal">۰ تومان</div><div class="muted" id="expenseCount">۰ هزینه ثبت شده</div></div>
+<div class="card"><div class="muted">برنامه فعال: <strong id="activeEventName">—</strong></div></div><div class="card"><div class="muted">مجموع هزینه‌ها</div><div class="total" id="grandTotal">۰ تومان</div></div>
 <div class="card family-card"><h2 id="familyFormTitle">افزودن فرد یا خانواده</h2>
 <div class="two"><div><label for="familyName">نام نمایشی</label><input id="familyName" maxlength="35" placeholder="مثلاً علی"></div><div><label for="familySize">تعداد اعضای خانواده</label><input id="familySize" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" min="1" max="50" value="1"></div></div>
-<div class="muted" style="margin-top:7px">تعداد کل اعضای خانواده را وارد کن؛ نیازی به ثبت نام اعضا نیست.</div>
 <div class="two" style="margin-top:10px"><button class="primary" id="saveFamily" style="margin:0">افزودن خانواده</button><button class="secondary" id="cancelFamily" style="display:none">انصراف از ویرایش</button></div>
 <div id="familyList" style="margin-top:8px"></div></div>
 <div class="card expense-card"><h2 id="expenseFormTitle">ثبت هزینه جدید</h2>
@@ -41,10 +40,10 @@ button{border:0;border-radius:11px;padding:10px 13px;min-height:42px;font:inheri
 <div id="includedCounts" class="countgrid" hidden></div>
 <div class="summary" id="splitPreview">ابتدا خانواده‌ها را اضافه کن.</div>
 <div class="two"><button class="primary" id="saveExpense" style="margin-top:12px">ثبت هزینه</button><button class="secondary" id="cancelExpense" style="display:none;margin-top:12px">انصراف از ویرایش</button></div>
-</div></section>
+</div><div class="card" style="text-align:center"><div class="muted">تعداد هزینه‌های ثبت‌شده</div><div class="total" id="expenseCount">۰ هزینه ثبت شده</div></div></section>
 <section class="panel" id="panel-expenses"><div class="card"><div class="itemtop expense-list-head"><h2 style="margin:0">فهرست هزینه‌ها</h2><strong id="expenseTotalSmall" class="amount">۰ تومان</strong></div><div id="expenseList"></div></div></section>
 <section class="panel" id="panel-accounts"><div class="card"><div class="muted">مجموع هزینه‌های ثبت‌شده</div><div class="total" id="accountTotal">۰ تومان</div><h2 style="margin-top:18px">مانده حساب هر خانواده</h2><div id="balances" style="margin-top:8px"></div></div><div class="card"><h2>تسویه پیشنهادی</h2><div id="settlements"></div></div></section>
-<section class="panel active" id="panel-events"><div class="card"><h2>برنامه‌ها و دورهمی‌ها</h2><div class="muted">برای هر کافه، رستوران یا گردش، خانواده‌ها و هزینه‌های جداگانه ثبت کن؛ برنامه‌های قبلی محفوظ می‌مانند.</div><label for="newEventName">نام برنامه جدید</label><input id="newEventName" maxlength="50" placeholder="مثلاً کافه این هفته"><button class="primary" id="createEvent">ایجاد برنامه جدید</button><div id="eventList" style="margin-top:12px"></div></div><div class="foot">سازنده: علی بهادری</div></section>
+<section class="panel active" id="panel-events"><div class="card"><h2>برنامه‌ها و دورهمی‌ها</h2><label for="newEventName">نام برنامه جدید</label><input id="newEventName" maxlength="50" placeholder="مثلاً کافه این هفته"><button class="primary" id="createEvent">ایجاد برنامه جدید</button><div id="eventList" style="margin-top:12px"></div></div><div class="foot">سازنده: علی بهادری</div></section>
 </main>
 <script>
 (function(){
