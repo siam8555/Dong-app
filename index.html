@@ -57,7 +57,7 @@ main{padding-top:max(20px,env(safe-area-inset-top));}
  transition:background .18s ease,color .18s ease,box-shadow .18s ease;
 }
 .tab svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.expense-card #customCountsToggle .chevron{width:16px;height:16px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
+
 .tab span{line-height:1.35}
 .tab.active{
  color:#fff;background:linear-gradient(145deg,#087d77,#15536a);
@@ -171,7 +171,7 @@ if(v!==f.size)custom=true;
 box.innerHTML=state.families.map(function(f){
 return '<div class="countbox"><div class="counthead"><span class="countname">'+safe(f.name)+'</span></div><input class="count-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" id="cnt-'+f.id+'" data-family-count="'+f.id+'" value="'+values[f.id]+'" max="'+f.size+'"></div>';
 }).join("");
-toggle.setAttribute("aria-expanded","false");toggle.innerHTML='<span>تنظیم تعداد افراد در تقسیم هزینه</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+toggle.setAttribute("aria-expanded","false");toggle.innerHTML='<span>تنظیم تعداد افراد در تقسیم هزینه</span><span class="chevron" aria-hidden="true">⌄</span>';
 box.hidden=true;
 Array.prototype.forEach.call(box.querySelectorAll("[data-family-count]"),function(inp){
 inp.addEventListener("input",function(){var d=digits(inp.value);inp.value=d;preview();});
