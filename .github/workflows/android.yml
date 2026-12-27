@@ -49,6 +49,15 @@ jobs:
       - name: Sync web assets into Android
         run: npx cap sync android
 
+      - name: Apply Dong launcher icon
+        run: |
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            target="android/app/src/main/res/mipmap-$density"
+            mkdir -p "$target"
+            cp icon-512.png "$target/ic_launcher.png"
+            cp icon-512.png "$target/ic_launcher_round.png"
+          done
+
       - name: Build installable debug APK
         working-directory: android
         run: ./gradlew assembleDebug
