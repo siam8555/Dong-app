@@ -107,6 +107,21 @@ button:active{transform:scale(.985)}
  .active-program-title{font-size:18px}
 }
 
+/* Compact per-expense details dialog */
+.expense-title-wrap{display:flex;align-items:center;gap:7px;min-width:0}
+.expense-info{width:21px;height:21px;min-height:21px;flex:none;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#dceef2;color:#176b70;border:1px solid #b9d9dc;font-size:13px;font-weight:800;line-height:1}
+.expense-details-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(13,37,45,.38);display:none;align-items:center;justify-content:center;padding:18px}
+.expense-details-backdrop.open{display:flex}
+.expense-details-dialog{width:min(100%,350px);max-height:min(72vh,520px);overflow:auto;background:#fff;border:1px solid #dce8ec;border-radius:18px;padding:13px 14px;box-shadow:0 16px 45px rgba(13,50,62,.22);color:var(--ink)}
+.expense-details-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.expense-details-title{font-size:13px;font-weight:800;line-height:1.6;overflow-wrap:anywhere}
+.expense-details-close{width:25px;height:25px;min-height:25px;padding:0;border-radius:8px;background:#edf4f6;color:#52717a;font-size:17px;line-height:1}
+.expense-details-total{font-size:12px;font-weight:800;color:#08766f;margin-top:2px}
+.expense-details-section{font-size:11px;font-weight:800;color:#08766f;margin:10px 0 5px}
+.expense-details-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #edf2f4;font-size:11px;line-height:1.6}
+.expense-details-row:last-child{border-bottom:0}
+.expense-details-empty{font-size:11px;color:var(--muted);padding:4px 0}
+
 </style></head>
 <body><main>
 <div class="active-program-title" id="activeProgramTitle">برنامه‌ای انتخاب نشده</div>
@@ -131,6 +146,8 @@ button:active{transform:scale(.985)}
 <section class="panel" id="panel-accounts"><div class="card"><div class="muted">مجموع هزینه‌های ثبت‌شده</div><div class="total" id="accountTotal">۰ تومان</div><h2 style="margin-top:18px">مانده حساب هر خانواده</h2><div id="balances" style="margin-top:8px"></div></div><div class="card"><h2>تسویه پیشنهادی</h2><div id="settlements"></div></div></section>
 <section class="panel active" id="panel-events"><div class="card"><h2>ایجاد برنامه جدید</h2><label for="newEventName">نام برنامه</label><input id="newEventName" maxlength="50" placeholder="مثلاً کافه این هفته"><button class="primary" id="createEvent">ایجاد برنامه جدید</button></div><div class="card" style="margin-top:14px"><h2>فهرست برنامه‌های ثبت‌شده</h2><div id="eventList"></div></div><div class="foot">توسعه‌دهنده: علی بهادری</div></section>
 </main>
+<div class="expense-details-backdrop" id="expenseDetailsBackdrop" aria-hidden="true"><section class="expense-details-dialog" role="dialog" aria-modal="true" aria-labelledby="expenseDetailsTitle"><div class="expense-details-head"><div><div class="expense-details-title" id="expenseDetailsTitle"></div><div class="expense-details-total" id="expenseDetailsTotal"></div></div><button class="expense-details-close" id="closeExpenseDetails" type="button" aria-label="بستن">×</button></div><div class="expense-details-section">پرداخت‌کنندگان</div><div id="expenseDetailsPayers"></div><div class="expense-details-section">افراد مشمول دنگ</div><div id="expenseDetailsIncluded"></div></section></div>
+
 <script>
 (function(){
 "use strict";
@@ -154,7 +171,7 @@ $("expenseCount").textContent=state.expenses.length.toLocaleString("fa-IR")+" ه
 $("familyList").innerHTML=state.families.length?state.families.map(function(f){return '<div class="person"><div class="personline"><div><div class="personname">'+safe(f.name)+'</div><div class="count">'+Number(f.size)+' نفر در خانواده</div></div><div class="actions"><button class="edit small" data-edit-family="'+f.id+'">ویرایش</button><button class="danger small" data-del-family="'+f.id+'">حذف</button></div></div></div>';}).join(""):'<div class="empty">هنوز خانواده‌ای اضافه نشده است.</div>';
 
 renderCountInputs();
-$("expenseList").innerHTML=state.expenses.length?state.expenses.slice().reverse().map(function(e){var pays=e.payments|| (e.payerId?[{familyId:e.payerId,amount:e.amount}]:[]),ptext=pays.map(function(p){var f=family(p.familyId);return (f?safe(f.name):"حذف‌شده")+": "+money(p.amount);}).join("، "),count=Object.keys(e.included||{}).reduce(function(s,id){return s+(Number(e.included[id])||0);},0);return '<div class="item"><div class="itemtop"><div><div class="itemtitle">'+safe(e.title||"هزینه بدون عنوان")+'</div><div class="count">'+ptext+' · '+count.toLocaleString("fa-IR")+' نفر در تقسیم</div></div><div class="amount">'+money(e.amount)+'</div></div><div class="actions" style="justify-content:flex-start;margin-top:9px"><button class="edit small" data-edit-expense="'+e.id+'">ویرایش</button><button class="danger small" data-del-expense="'+e.id+'">حذف</button></div></div>';}).join(""):'<div class="empty">هنوز هزینه‌ای ثبت نشده است.</div>';
+$("expenseList").innerHTML=state.expenses.length?state.expenses.slice().reverse().map(function(e){return '<div class="item"><div class="itemtop"><div class="expense-title-wrap"><button class="expense-info" type="button" data-expense-details="'+e.id+'" aria-label="نمایش جزئیات هزینه">!</button><div class="itemtitle">'+safe(e.title||"هزینه بدون عنوان")+'</div></div><div class="amount">'+money(e.amount)+'</div></div><div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="edit small" data-edit-expense="'+e.id+'">ویرایش</button><button class="danger small" data-del-expense="'+e.id+'">حذف</button></div></div>';}).join(""):'<div class="empty">هنوز هزینه‌ای ثبت نشده است.</div>';
 renderAccounts();
 }
 function renderCountInputs(existing){
@@ -204,18 +221,25 @@ $("saveExpense").onclick=function(){if(!activeEventId)return alert("برای ث�
 var obj={id:editingExpense||uid(),title:$("expenseTitle").value.trim(),amount:amount,payments:pays,included:inc.obj};if(editingExpense){var i=state.expenses.findIndex(function(e){return e.id===editingExpense;});if(i>=0)state.expenses[i]=obj;}else state.expenses.push(obj);
 persist();resetExpenseForm();render();};
 $("cancelExpense").onclick=resetExpenseForm;
+$("closeExpenseDetails").onclick=closeExpenseDetails;
+$("expenseDetailsBackdrop").addEventListener("click",function(ev){if(ev.target===this)closeExpenseDetails();});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeExpenseDetails();});
 $("addPayer").onclick=function(){if(!activeEventId)return alert("برای ثبت ورودی، ابتدا از تب برنامه‌ها یک برنامه جدید ایجاد کن.");var rows=payerValues();rows.push({familyId:"",amount:""});renderPayerRows(rows);};
 $("payerRows").addEventListener("click",function(ev){var b=ev.target.closest("[data-remove-payer]");if(!b)return;var rows=payerValues();rows.splice(Number(b.dataset.removePayer),1);renderPayerRows(rows);});
 
 $("customCountsToggle").addEventListener("click",function(){var box=$("includedCounts"),open=box.hidden;box.hidden=!open;this.setAttribute("aria-expanded",String(open));preview();});
 
 document.addEventListener("click",function(ev){
+var details=ev.target.closest("[data-expense-details]");if(details){openExpenseDetails(details.dataset.expenseDetails);return;}
 var b=ev.target.closest("[data-edit-family]"),d=ev.target.closest("[data-del-family]"),be=ev.target.closest("[data-edit-expense]"),de=ev.target.closest("[data-del-expense]");
 if(b){var f=family(b.dataset.editFamily);if(!f)return;editingFamily=f.id;$("familyName").value=f.name;$("familySize").value=f.size;$("familyFormTitle").textContent="ویرایش خانواده";$("saveFamily").textContent="ذخیره تغییرات";$("cancelFamily").style.display="block";$("familyName").focus();}
 if(d){var id=d.dataset.delFamily;if(state.expenses.some(function(e){return (e.payments||[{familyId:e.payerId}]).some(function(p){return p.familyId===id;})||(e.included&&Number(e.included[id])>0);}))return alert("این خانواده در هزینه‌های ثبت‌شده استفاده شده است. ابتدا هزینه‌های مرتبط را ویرایش یا حذف کن.");if(confirm("این خانواده حذف شود؟")){state.families=state.families.filter(function(f){return f.id!==id;});persist();if(editingFamily===id)resetFamilyForm();render();}}
 if(be){var e=state.expenses.find(function(x){return x.id===be.dataset.editExpense;});if(!e)return;editingExpense=e.id;$("expenseTitle").value=e.title||"";renderPayerRows(e.payments||(e.payerId?[{familyId:e.payerId,amount:e.amount}]:[]));$("expenseFormTitle").textContent="ویرایش هزینه";$("saveExpense").textContent="ذخیره تغییرات";$("cancelExpense").style.display="block";renderCountInputs(e.included||{});document.querySelector('[data-tab="inputs"]').click();var amountField=$("payerRows").querySelector("[data-payer-amount]");if(amountField){window.scrollTo(0,window.pageYOffset+amountField.getBoundingClientRect().top-12);setTimeout(function(){amountField.focus({preventScroll:true});},350);}}
 if(de&&confirm("این هزینه حذف شود؟")){state.expenses=state.expenses.filter(function(e){return e.id!==de.dataset.delExpense;});persist();render();if(editingExpense===de.dataset.delExpense)resetExpenseForm();}
 });
+function openExpenseDetails(id){var e=state.expenses.find(function(x){return x.id===id;});if(!e)return;var pays=e.payments||(e.payerId?[{familyId:e.payerId,amount:e.amount}]:[]),included=e.included||{},payersHtml=pays.map(function(p){var f=family(p.familyId);return '<div class="expense-details-row"><span>'+ (f?safe(f.name):'حذف‌شده') +'</span><strong>'+money(p.amount)+'</strong></div>';}).join(''),includedHtml=Object.keys(included).filter(function(fid){return Number(included[fid])>0;}).map(function(fid){var f=family(fid);return '<div class="expense-details-row"><span>'+(f?safe(f.name):'حذف‌شده')+'</span><strong>'+Number(included[fid]).toLocaleString('fa-IR')+' نفر</strong></div>';}).join('');$('expenseDetailsTitle').textContent=e.title||'هزینه بدون عنوان';$('expenseDetailsTotal').textContent=money(e.amount);$('expenseDetailsPayers').innerHTML=payersHtml||'<div class="expense-details-empty">اطلاعات پرداخت‌کننده موجود نیست.</div>';$('expenseDetailsIncluded').innerHTML=includedHtml||'<div class="expense-details-empty">فردی برای تقسیم این هزینه ثبت نشده است.</div>';var backdrop=$('expenseDetailsBackdrop');backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');}
+function closeExpenseDetails(){var backdrop=$('expenseDetailsBackdrop');backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');}
+
 function renderAccounts(){
 var net={};state.families.forEach(function(f){net[f.id]=0;});
 state.expenses.forEach(function(e){var included=e.included||{},heads=Object.keys(included).reduce(function(s,id){return s+(Number(included[id])||0);},0);if(!heads)return;var per=Number(e.amount)/heads;(e.payments|| (e.payerId?[{familyId:e.payerId,amount:e.amount}]:[])).forEach(function(p){if(net[p.familyId]!=null)net[p.familyId]+=Number(p.amount)||0;});Object.keys(included).forEach(function(id){if(net[id]!=null)net[id]-=per*Number(included[id]||0);});});
