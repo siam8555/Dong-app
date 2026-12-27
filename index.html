@@ -173,7 +173,7 @@ button:active{transform:scale(.985)}
 <section class="panel" id="panel-inputs">
 <div class="card"><div class="muted">مجموع هزینه‌ها</div><div class="total" id="grandTotal">۰ تومان</div></div>
 <div class="card family-card"><h2 id="familyFormTitle">افزودن فرد یا خانواده</h2>
-<div class="two"><div><label for="familyName">نام نمایشی</label><input id="familyName" maxlength="35" placeholder="مثلاً علی"></div><div><label for="familySize">تعداد اعضای خانواده</label><input id="familySize" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" min="1" max="50" value="1"></div></div>
+<div class="two"><div><label for="familyName">نام نمایشی</label><input id="familyName" maxlength="35" placeholder="مثلاً علی"></div><div><label for="familySize">تعداد اعضا</label><input id="familySize" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" min="1" max="50" value="1"></div></div>
 <div class="two" style="margin-top:10px"><button class="primary" id="saveFamily" style="margin:0">افزودن خانواده</button><button class="secondary" id="cancelFamily" style="display:none">انصراف از ویرایش</button></div>
 <div id="familyList" style="margin-top:8px"></div></div>
 <div class="card expense-card"><h2 id="expenseFormTitle">ثبت هزینه جدید</h2>
@@ -210,7 +210,7 @@ function render(){
 var active=events.find(function(x){return x.id===activeEventId;});$("activeProgramTitle").textContent=active?active.name:"برنامه‌ای انتخاب نشده";
 var t=total();$("grandTotal").textContent=money(t);$("accountTotal").textContent=money(t);$("expenseTotalSmall").textContent=money(t);
 $("expenseCount").textContent=state.expenses.length.toLocaleString("fa-IR")+" هزینه ثبت شد";
-$("familyList").innerHTML=state.families.length?state.families.map(function(f){return '<div class="person"><div class="personline"><div><div class="personname">'+safe(f.name)+'</div><div class="count">'+Number(f.size)+' نفر در خانواده</div></div><div class="actions"><button class="edit small" data-edit-family="'+f.id+'">ویرایش</button><button class="danger small" data-del-family="'+f.id+'">حذف</button></div></div></div>';}).join(""):'<div class="empty">هنوز خانواده‌ای اضافه نشده است.</div>';
+$("familyList").innerHTML=state.families.length?state.families.map(function(f){return '<div class="person"><div class="personline"><div><div class="personname">'+safe(f.name)+'</div><div class="count">'+Number(f.size).toLocaleString("fa-IR")+' نفر</div></div><div class="actions"><button class="edit small" data-edit-family="'+f.id+'">ویرایش</button><button class="danger small" data-del-family="'+f.id+'">حذف</button></div></div></div>';}).join(""):'<div class="empty">هنوز خانواده‌ای اضافه نشده است.</div>';
 
 renderCountInputs();
 $("expenseList").innerHTML=state.expenses.length?state.expenses.slice().reverse().map(function(e){return '<div class="item"><div class="itemtop"><div class="expense-title-wrap"><button class="expense-info" type="button" data-expense-details="'+e.id+'" aria-label="نمایش جزئیات هزینه">!</button><div class="itemtitle">'+safe(e.title||"هزینه بدون عنوان")+'</div></div><div class="amount">'+money(e.amount)+'</div><div class="actions expense-row-actions"><button class="edit small" data-edit-expense="'+e.id+'">ویرایش</button><button class="danger small" data-del-expense="'+e.id+'">حذف</button></div></div></div>';}).join(""):'<div class="empty">هنوز هزینه‌ای ثبت نشده است.</div>';
