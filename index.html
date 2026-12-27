@@ -121,6 +121,15 @@ button:active{transform:scale(.985)}
 .expense-details-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #edf2f4;font-size:11px;line-height:1.6}
 .expense-details-row:last-child{border-bottom:0}
 .expense-details-empty{font-size:11px;color:var(--muted);padding:4px 0}
+.expense-side-actions{display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:none;direction:ltr}
+.expense-side-actions .amount{direction:rtl;text-align:left;font-size:13px}
+.expense-side-actions .actions{direction:rtl;justify-content:flex-start;gap:5px}
+.expense-details-head{align-items:center;background:linear-gradient(135deg,#e8f4f4,#edf5f8);border:1px solid #d8e9eb;border-radius:12px;padding:8px 9px;margin-bottom:9px}
+.expense-details-heading-row{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0;flex:1}
+.expense-details-title{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.expense-details-total{font-size:13px;white-space:nowrap;margin:0;flex:none}
+.expense-details-divider{height:1px;background:#dce8ec;margin:9px 0 7px}
+#expenseDetailsIncluded .expense-details-row{border-bottom:0;padding:3px 0}
 
 </style></head>
 <body><main>
@@ -146,7 +155,7 @@ button:active{transform:scale(.985)}
 <section class="panel" id="panel-accounts"><div class="card"><div class="muted">مجموع هزینه‌های ثبت‌شده</div><div class="total" id="accountTotal">۰ تومان</div><h2 style="margin-top:18px">مانده حساب هر خانواده</h2><div id="balances" style="margin-top:8px"></div></div><div class="card"><h2>تسویه پیشنهادی</h2><div id="settlements"></div></div></section>
 <section class="panel active" id="panel-events"><div class="card"><h2>ایجاد برنامه جدید</h2><label for="newEventName">نام برنامه</label><input id="newEventName" maxlength="50" placeholder="مثلاً کافه این هفته"><button class="primary" id="createEvent">ایجاد برنامه جدید</button></div><div class="card" style="margin-top:14px"><h2>فهرست برنامه‌های ثبت‌شده</h2><div id="eventList"></div></div><div class="foot">توسعه‌دهنده: علی بهادری</div></section>
 </main>
-<div class="expense-details-backdrop" id="expenseDetailsBackdrop" aria-hidden="true"><section class="expense-details-dialog" role="dialog" aria-modal="true" aria-labelledby="expenseDetailsTitle"><div class="expense-details-head"><div><div class="expense-details-title" id="expenseDetailsTitle"></div><div class="expense-details-total" id="expenseDetailsTotal"></div></div><button class="expense-details-close" id="closeExpenseDetails" type="button" aria-label="بستن">×</button></div><div class="expense-details-section">پرداخت‌کنندگان</div><div id="expenseDetailsPayers"></div><div class="expense-details-section">افراد مشمول دنگ</div><div id="expenseDetailsIncluded"></div></section></div>
+<div class="expense-details-backdrop" id="expenseDetailsBackdrop" aria-hidden="true"><section class="expense-details-dialog" role="dialog" aria-modal="true" aria-labelledby="expenseDetailsTitle"><div class="expense-details-head"><div class="expense-details-heading-row"><div class="expense-details-title" id="expenseDetailsTitle"></div><div class="expense-details-total" id="expenseDetailsTotal"></div></div><button class="expense-details-close" id="closeExpenseDetails" type="button" aria-label="بستن">×</button></div><div class="expense-details-section">پرداخت‌کنندگان</div><div id="expenseDetailsPayers"></div><div class="expense-details-divider"></div><div class="expense-details-section">افراد مشمول دنگ</div><div id="expenseDetailsIncluded"></div></section></div>
 
 <script>
 (function(){
@@ -171,7 +180,7 @@ $("expenseCount").textContent=state.expenses.length.toLocaleString("fa-IR")+" ه
 $("familyList").innerHTML=state.families.length?state.families.map(function(f){return '<div class="person"><div class="personline"><div><div class="personname">'+safe(f.name)+'</div><div class="count">'+Number(f.size)+' نفر در خانواده</div></div><div class="actions"><button class="edit small" data-edit-family="'+f.id+'">ویرایش</button><button class="danger small" data-del-family="'+f.id+'">حذف</button></div></div></div>';}).join(""):'<div class="empty">هنوز خانواده‌ای اضافه نشده است.</div>';
 
 renderCountInputs();
-$("expenseList").innerHTML=state.expenses.length?state.expenses.slice().reverse().map(function(e){return '<div class="item"><div class="itemtop"><div class="expense-title-wrap"><button class="expense-info" type="button" data-expense-details="'+e.id+'" aria-label="نمایش جزئیات هزینه">!</button><div class="itemtitle">'+safe(e.title||"هزینه بدون عنوان")+'</div></div><div class="amount">'+money(e.amount)+'</div></div><div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="edit small" data-edit-expense="'+e.id+'">ویرایش</button><button class="danger small" data-del-expense="'+e.id+'">حذف</button></div></div>';}).join(""):'<div class="empty">هنوز هزینه‌ای ثبت نشده است.</div>';
+$("expenseList").innerHTML=state.expenses.length?state.expenses.slice().reverse().map(function(e){return '<div class="item"><div class="itemtop"><div class="expense-title-wrap"><button class="expense-info" type="button" data-expense-details="'+e.id+'" aria-label="نمایش جزئیات هزینه">!</button><div class="itemtitle">'+safe(e.title||"هزینه بدون عنوان")+'</div></div><div class="expense-side-actions"><div class="amount">'+money(e.amount)+'</div><div class="actions"><button class="edit small" data-edit-expense="'+e.id+'">ویرایش</button><button class="danger small" data-del-expense="'+e.id+'">حذف</button></div></div></div></div>';}).join(""):'<div class="empty">هنوز هزینه‌ای ثبت نشده است.</div>';
 renderAccounts();
 }
 function renderCountInputs(existing){
