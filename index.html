@@ -211,7 +211,7 @@ function family(id){return state.families.find(function(f){return f.id===id;});}
 function render(){
 var active=events.find(function(x){return x.id===activeEventId;});$("activeProgramTitle").textContent=active?active.name:"برنامه‌ای انتخاب نشده";
 var t=total();$("accountTotal").textContent=money(t);$("expenseTotalSmall").textContent=money(t);
-$("expenseCount").textContent=state.expenses.length.toLocaleString("fa-IR")+" هزینه ثبت شد";
+$("expenseCount").textContent=state.expenses.length.toLocaleString("fa-IR")+" مورد ثبت شد";
 $("familyList").innerHTML=state.families.length?state.families.map(function(f){return '<div class="person"><div class="personline"><div><div class="personname">'+safe(f.name)+'</div><div class="count">'+Number(f.size).toLocaleString("fa-IR")+' نفر</div></div><div class="actions"><button class="edit small" data-edit-family="'+f.id+'">ویرایش</button><button class="danger small" data-del-family="'+f.id+'">حذف</button></div></div></div>';}).join(""):'<div class="empty">هنوز خانواده‌ای اضافه نشده است.</div>';
 
 renderCountInputs();
