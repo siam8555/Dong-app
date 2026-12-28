@@ -169,7 +169,21 @@ button:active{transform:scale(.985)}
 .expense-card #saveExpense,.expense-card #cancelExpense{margin-top:24px!important}
 
 
-\n/* Highlight the currently active program with the app green */\n.active-event-button{background:linear-gradient(135deg,#087d77,#15536a);color:#fff;border:0;box-shadow:0 5px 12px rgba(8,105,107,.15)}\n</style></head>
+\n/* Highlight the currently active program with the app green */\n.active-event-button{background:linear-gradient(135deg,#087d77,#15536a);color:#fff;border:0;box-shadow:0 5px 12px rgba(8,105,107,.15)}\n
+/* Keep program selection buttons identical in size in every state. */
+.programline .actions button[data-open-event]{
+  width:96px;min-width:96px;flex:0 0 96px;
+  min-height:29px;padding:5px 6px;
+  display:inline-flex;align-items:center;justify-content:center;
+  white-space:nowrap;font-size:11px;
+}
+/* Turquoise-green highlight for the selected program. */
+.programline .actions button.active-event-button{
+  background:linear-gradient(135deg,#20c9b0,#079b91);
+  color:#fff;border:1px solid #079b91;
+  box-shadow:0 4px 11px rgba(7,155,145,.22);
+}
+</style></head>
 <body><main>
 <div class="active-program-title" id="activeProgramTitle">برنامه‌ای انتخاب نشده</div>
 <div class="tabs" role="tablist">
