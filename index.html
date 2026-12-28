@@ -173,7 +173,7 @@ button:active{transform:scale(.985)}
 <button class="tab active" data-tab="events"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3M8 17h3"/></svg><span>برنامه‌ها</span></button><button class="tab" data-tab="inputs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19v-1.2a5.5 5.5 0 0 1 11 0V19zM16 5.2a3.2 3.2 0 0 1 0 6.2M17 14a4.6 4.6 0 0 1 3.5 4.5V19h-3"/></svg><span>ورودی‌ها</span></button><button class="tab" data-tab="expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-2.5-1.7-3.5 1.7-3.5-1.7L6 20.5zM9 8h6M9 12h6M9 16h3"/></svg><span>هزینه‌ها</span></button><button class="tab" data-tab="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15.5 4.5 19 8l-3.5 3.5M20 16H5M8.5 12.5 5 16l3.5 3.5"/></svg><span>محاسبات</span></button>
 </div>
 <section class="panel" id="panel-inputs">
-<div class="card"><div class="muted">مجموع هزینه‌ها</div><div class="total" id="grandTotal">۰ تومان</div></div>
+
 <div class="card family-card"><h2 id="familyFormTitle">افزودن فرد یا خانواده</h2>
 <div class="two"><div><label for="familyName">نام نمایشی</label><input id="familyName" maxlength="35" placeholder="مثلاً علی"></div><div><label for="familySize">تعداد اعضا</label><input id="familySize" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" min="1" max="50" value="1"></div></div>
 <div class="two" style="margin-top:10px"><button class="primary" id="saveFamily" style="margin:0">افزودن خانواده</button><button class="secondary" id="cancelFamily" style="display:none">انصراف از ویرایش</button></div>
@@ -210,7 +210,7 @@ function total(){return state.expenses.reduce(function(s,e){return s+(Number(e.a
 function family(id){return state.families.find(function(f){return f.id===id;});}
 function render(){
 var active=events.find(function(x){return x.id===activeEventId;});$("activeProgramTitle").textContent=active?active.name:"برنامه‌ای انتخاب نشده";
-var t=total();$("grandTotal").textContent=money(t);$("accountTotal").textContent=money(t);$("expenseTotalSmall").textContent=money(t);
+var t=total();$("accountTotal").textContent=money(t);$("expenseTotalSmall").textContent=money(t);
 $("expenseCount").textContent=state.expenses.length.toLocaleString("fa-IR")+" هزینه ثبت شد";
 $("familyList").innerHTML=state.families.length?state.families.map(function(f){return '<div class="person"><div class="personline"><div><div class="personname">'+safe(f.name)+'</div><div class="count">'+Number(f.size).toLocaleString("fa-IR")+' نفر</div></div><div class="actions"><button class="edit small" data-edit-family="'+f.id+'">ویرایش</button><button class="danger small" data-del-family="'+f.id+'">حذف</button></div></div></div>';}).join(""):'<div class="empty">هنوز خانواده‌ای اضافه نشده است.</div>';
 
