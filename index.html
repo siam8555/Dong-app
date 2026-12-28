@@ -169,7 +169,7 @@ button:active{transform:scale(.985)}
 .expense-card #saveExpense,.expense-card #cancelExpense{margin-top:24px!important}
 
 
-</style></head>
+\n/* Highlight the currently active program with the app green */\n.active-event-button{background:linear-gradient(135deg,#087d77,#15536a);color:#fff;border:1px solid #08766f;box-shadow:0 3px 9px rgba(8,105,107,.18)}\n</style></head>
 <body><main>
 <div class="active-program-title" id="activeProgramTitle">برنامه‌ای انتخاب نشده</div>
 <div class="tabs" role="tablist">
@@ -207,7 +207,7 @@ function grouped(v){var d=digits(v);return d?Number(d).toLocaleString("en-US"): 
 function money(n){return Math.round(n||0).toLocaleString("fa-IR")+" تومان";}
 function safe(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function persist(){try{var ev=events.find(function(x){return x.id===activeEventId;});if(ev){ev.families=state.families;ev.expenses=state.expenses;}localStorage.setItem(KEY,JSON.stringify({events:events,activeEventId:activeEventId}));}catch(e){alert("ذخیره اطلاعات انجام نشد. فضای مرورگر را بررسی کن.");}}
-function renderEvents(){var html="";events.forEach(function(ev){html+='<div class="person"><div class="personline programline"><div style="flex:1;min-width:0"><input type="text" maxlength="50" value="'+safe(ev.name)+'" data-event-name="'+ev.id+'" aria-label="نام برنامه" style="min-height:34px;padding:5px 8px;font-size:13px;text-align:right"><div class="count">'+(ev.families||[]).length+' خانواده · '+(ev.expenses||[]).length+' هزینه</div></div><div class="actions"><button class="edit small" data-open-event="'+ev.id+'">'+(ev.id===activeEventId?'برنامه فعال · ورود':'انتخاب برنامه')+'</button><button class="danger small" data-delete-event="'+ev.id+'">حذف</button></div></div></div>';});$("eventList").innerHTML=html||'<div class="empty">هنوز برنامه‌ای ثبت نشده است.</div>';var active=events.find(function(x){return x.id===activeEventId;});$("activeProgramTitle").textContent=active?active.name:"برنامه‌ای انتخاب نشده";}
+function renderEvents(){var html="";events.forEach(function(ev){html+='<div class="person"><div class="personline programline"><div style="flex:1;min-width:0"><input type="text" maxlength="50" value="'+safe(ev.name)+'" data-event-name="'+ev.id+'" aria-label="نام برنامه" style="min-height:34px;padding:5px 8px;font-size:13px;text-align:right"><div class="count">'+(ev.families||[]).length+' خانواده · '+(ev.expenses||[]).length+' هزینه</div></div><div class="actions"><button class="'+(ev.id===activeEventId?'active-event-button':'edit')+' small" data-open-event="'+ev.id+'">'+(ev.id===activeEventId?'ورود به برنامه فعال':'انتخاب برنامه')+'</button><button class="danger small" data-delete-event="'+ev.id+'">حذف</button></div></div></div>';});$("eventList").innerHTML=html||'<div class="empty">هنوز برنامه‌ای ثبت نشده است.</div>';var active=events.find(function(x){return x.id===activeEventId;});$("activeProgramTitle").textContent=active?active.name:"برنامه‌ای انتخاب نشده";}
 function loadEvent(id){var ev=events.find(function(x){return x.id===id;});if(!ev)return;activeEventId=id;state={families:ev.families||[],expenses:ev.expenses||[]};resetFamilyForm();resetExpenseForm();persist();render();renderEvents();renderPayerRows([]);}
 function total(){return state.expenses.reduce(function(s,e){return s+(Number(e.amount)||0);},0);}
 function family(id){return state.families.find(function(f){return f.id===id;});}
