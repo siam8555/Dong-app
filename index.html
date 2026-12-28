@@ -299,14 +299,30 @@ $("createEvent").onclick=function(){var name=$("newEventName").value.trim();if(!
 Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"),function(btn){btn.addEventListener("click",function(){if(btn.dataset.tab==="inputs"&&!activeEventId){alert("برای ثبت ورودی، ابتدا از تب برنامه‌ها یک برنامه جدید ایجاد کن.");return;}Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(x){x.classList.toggle("active",x===btn);});Array.prototype.forEach.call(document.querySelectorAll(".panel"),function(x){x.classList.toggle("active",x.id==="panel-"+btn.dataset.tab);});});});
 try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&Array.isArray(saved.events)){events=saved.events;var active=events.find(function(x){return x.id===saved.activeEventId;})||(events.length?events[0]:null);activeEventId=active?active.id:null;state=active?{families:active.families||[],expenses:active.expenses||[]}:{families:[],expenses:[]};}else{var old=JSON.parse(localStorage.getItem(OLD_KEY)||"null");if(old&&Array.isArray(old.families)&&old.families.length){var legacy={id:uid(),name:"برنامه قبلی",families:old.families,expenses:old.expenses||[]};events=[legacy];activeEventId=legacy.id;state={families:legacy.families,expenses:legacy.expenses};}else{events=[];activeEventId=null;state={families:[],expenses:[]};}persist();}}catch(e){events=[];activeEventId=null;state={families:[],expenses:[]};}
 render();renderEvents();
-if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)window.addEventListener("load",function(){
-  var hadController=!!navigator.serviceWorker.controller;
-  if(hadController){
-    navigator.serviceWorker.addEventListener("controllerchange",function(){window.location.reload();},{once:true});
+if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0){
+  var swRegistration=null,refreshing=false;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(refreshing)return;refreshing=true;window.location.reload();
+  });
+  function checkAppUpdate(){
+    if(!navigator.onLine)return;
+    if(swRegistration&&swRegistration.update)swRegistration.update().catch(function(){});
   }
-  navigator.serviceWorker.register("./sw.js").then(function(registration){
-    if(navigator.onLine&&registration.update)registration.update().catch(function(){});
-  }).catch(function(){});
-});
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("./sw.js").then(function(registration){
+      swRegistration=registration;checkAppUpdate();
+      registration.addEventListener("updatefound",function(){
+        var installing=registration.installing;
+        if(installing)installing.addEventListener("statechange",function(){
+          if(installing.state==="installed"&&navigator.serviceWorker.controller)checkAppUpdate();
+        });
+      });
+    }).catch(function(){});
+  });
+  window.addEventListener("pageshow",checkAppUpdate);
+  window.addEventListener("focus",checkAppUpdate);
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")checkAppUpdate();});
+  window.addEventListener("online",checkAppUpdate);
+}
 })();
 </script></body></html>
