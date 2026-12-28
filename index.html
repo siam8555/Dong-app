@@ -132,6 +132,15 @@ button:active{transform:scale(.985)}
 .expense-details-total{font-size:13px;white-space:nowrap;margin:0;flex:none}
 .expense-details-divider{height:1px;background:#dce8ec;margin:9px 0 7px}
 #expenseDetailsIncluded .expense-details-row{border-bottom:0;padding:3px 0}
+/* Individual share details in the calculations tab */
+.accounts-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.people-share-trigger{display:inline-flex;align-items:center;gap:6px;min-height:29px;padding:4px 7px;background:#e8f3f5;color:#236574;border:1px solid #d5e7eb;border-radius:9px;font-size:10px;font-weight:700;white-space:nowrap;flex:none}
+.people-share-trigger svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.people-share-family{padding:8px 0;border-bottom:1px solid #edf2f4}
+.people-share-family:last-child{border-bottom:0}
+.people-share-family-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800}
+.people-share-meta{font-size:10px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;gap:8px}
+.people-share-amount{font-size:13px;font-weight:800;color:#08766f;white-space:nowrap}
 /* Inputs: clearer spacing and a more compact included-family grid */
 .expense-card #addPayer{margin-bottom:5px!important}
 .expense-card #customCountsToggle{margin-top:13px!important}
@@ -190,11 +199,12 @@ button:active{transform:scale(.985)}
 <div class="expense-save-row"><button class="primary" id="saveExpense" style="margin-top:12px">ثبت هزینه</button><span id="expenseCount" class="expense-count-inline"></span></div><button class="secondary" id="cancelExpense" style="display:none;margin-top:10px;width:100%">انصراف از ویرایش</button>
 </div></section>
 <section class="panel" id="panel-expenses"><div class="card"><div class="itemtop expense-list-head"><h2 style="margin:0">فهرست هزینه‌ها</h2><strong id="expenseTotalSmall" class="amount">۰ تومان</strong></div><div id="expenseList"></div></div></section>
-<section class="panel" id="panel-accounts"><div class="card"><div class="muted">مجموع هزینه‌های ثبت‌شده</div><div class="total" id="accountTotal">۰ تومان</div><h2 style="margin-top:18px">مانده حساب هر خانواده</h2><div id="balances" style="margin-top:8px"></div></div><div class="card"><h2>تسویه پیشنهادی</h2><div id="settlements"></div></div></section>
+<section class="panel" id="panel-accounts"><div class="card"><div class="muted">مجموع هزینه‌های ثبت‌شده</div><div class="total" id="accountTotal">۰ تومان</div><div class="accounts-heading"><h2 style="margin:18px 0 0">مانده حساب هر خانواده</h2><button class="people-share-trigger" id="showPeopleShares" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg><span>نمایش دنگ افراد</span></button></div><div id="balances" style="margin-top:8px"></div></div><div class="card"><h2>تسویه پیشنهادی</h2><div id="settlements"></div></div></section>
 <section class="panel active" id="panel-events"><div class="card"><h2>ایجاد برنامه جدید</h2><label for="newEventName">نام برنامه</label><input id="newEventName" maxlength="50" placeholder="مثلاً کافه این هفته"><button class="primary" id="createEvent">ایجاد برنامه جدید</button></div><div class="card" style="margin-top:14px"><h2>فهرست برنامه‌های ثبت‌شده</h2><div id="eventList"></div></div><div class="foot">توسعه‌دهنده: علی بهادری</div></section>
 </main>
 <div class="expense-details-backdrop" id="expenseDetailsBackdrop" aria-hidden="true"><section class="expense-details-dialog" role="dialog" aria-modal="true" aria-labelledby="expenseDetailsTitle"><div class="expense-details-head"><div class="expense-details-heading-row"><div class="expense-details-title" id="expenseDetailsTitle"></div><div class="expense-details-total" id="expenseDetailsTotal"></div></div><button class="expense-details-close" id="closeExpenseDetails" type="button" aria-label="بستن">×</button></div><div class="expense-details-section">پرداخت‌کنندگان</div><div id="expenseDetailsPayers"></div><div class="expense-details-divider"></div><div class="expense-details-section">افراد مشمول دنگ</div><div id="expenseDetailsIncluded"></div></section></div>
 
+<div class="expense-details-backdrop" id="peopleSharesBackdrop" aria-hidden="true"><section class="expense-details-dialog" role="dialog" aria-modal="true" aria-labelledby="peopleSharesTitle"><div class="expense-details-head"><div class="expense-details-heading-row"><div class="expense-details-title" id="peopleSharesTitle">دنگ هر نفر</div></div><button class="expense-details-close" id="closePeopleShares" type="button" aria-label="بستن">×</button></div><div id="peopleSharesContent"></div></section></div>
 <script>
 (function(){
 "use strict";
@@ -269,8 +279,11 @@ var obj={id:editingExpense||uid(),title:$("expenseTitle").value.trim(),amount:am
 persist();resetExpenseForm();render();};
 $("cancelExpense").onclick=resetExpenseForm;
 $("closeExpenseDetails").onclick=closeExpenseDetails;
+$("showPeopleShares").onclick=openPeopleShares;
+$("closePeopleShares").onclick=closePeopleShares;
+$("peopleSharesBackdrop").addEventListener("click",function(ev){if(ev.target===this)closePeopleShares();});
 $("expenseDetailsBackdrop").addEventListener("click",function(ev){if(ev.target===this)closeExpenseDetails();});
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeExpenseDetails();});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){closeExpenseDetails();closePeopleShares();}});
 $("addPayer").onclick=function(){if(!activeEventId)return alert("برای ثبت ورودی، ابتدا از تب برنامه‌ها یک برنامه جدید ایجاد کن.");var rows=payerValues();rows.push({familyId:"",amount:""});renderPayerRows(rows);};
 $("payerRows").addEventListener("click",function(ev){var b=ev.target.closest("[data-remove-payer]");if(!b)return;var rows=payerValues();rows.splice(Number(b.dataset.removePayer),1);renderPayerRows(rows);});
 
@@ -286,6 +299,25 @@ if(de&&confirm("این هزینه حذف شود؟")){state.expenses=state.expens
 });
 function openExpenseDetails(id){var e=state.expenses.find(function(x){return x.id===id;});if(!e)return;var pays=e.payments||(e.payerId?[{familyId:e.payerId,amount:e.amount}]:[]),included=e.included||{},payersHtml=pays.map(function(p){var f=family(p.familyId);return '<div class="expense-details-row"><span>'+ (f?safe(f.name):'حذف‌شده') +'</span><strong>'+money(p.amount)+'</strong></div>';}).join(''),includedHtml=Object.keys(included).filter(function(fid){return Number(included[fid])>0;}).map(function(fid){var f=family(fid);return '<div class="expense-details-row"><span>'+(f?safe(f.name):'حذف‌شده')+'</span><strong>'+Number(included[fid]).toLocaleString('fa-IR')+' نفر</strong></div>';}).join('');$('expenseDetailsTitle').textContent=e.title||'هزینه بدون عنوان';$('expenseDetailsTotal').textContent=money(e.amount);$('expenseDetailsPayers').innerHTML=payersHtml||'<div class="expense-details-empty">اطلاعات پرداخت‌کننده موجود نیست.</div>';$('expenseDetailsIncluded').innerHTML=includedHtml||'<div class="expense-details-empty">فردی برای تقسیم این هزینه ثبت نشده است.</div>';var backdrop=$('expenseDetailsBackdrop');backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');}
 function closeExpenseDetails(){var backdrop=$('expenseDetailsBackdrop');backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');}
+function openPeopleShares(){
+var perPerson={},participants={},familyTotals={};
+state.families.forEach(function(f){perPerson[f.id]=0;participants[f.id]=0;familyTotals[f.id]=0;});
+state.expenses.forEach(function(e){
+var included=e.included||{},heads=Object.keys(included).reduce(function(sum,id){return sum+(Number(included[id])||0);},0);
+if(!heads)return;
+var per=Number(e.amount)/heads;
+Object.keys(included).forEach(function(id){
+var count=Math.max(0,Number(included[id])||0);
+if(perPerson[id]!=null&&count>0){perPerson[id]+=per;participants[id]+=count;familyTotals[id]+=per*count;}
+});
+});
+var html=state.families.filter(function(f){return participants[f.id]>0;}).map(function(f){
+return '<div class="people-share-family"><div class="people-share-family-head"><span>'+safe(f.name)+'</span><strong class="people-share-amount">'+money(perPerson[f.id])+'</strong></div><div class="people-share-meta"><span>'+participants[f.id].toLocaleString('fa-IR')+' نفر-مشارکت در هزینه‌ها</span><span>مجموع سهم خانواده: '+money(familyTotals[f.id])+'</span></div></div>';
+}).join('');
+$('peopleSharesContent').innerHTML=html||'<div class="expense-details-empty">هنوز هزینه‌ای برای محاسبه دنگ افراد ثبت نشده است.</div>';
+var backdrop=$('peopleSharesBackdrop');backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');
+}
+function closePeopleShares(){var backdrop=$('peopleSharesBackdrop');backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');}
 
 function renderAccounts(){
 var net={};state.families.forEach(function(f){net[f.id]=0;});
