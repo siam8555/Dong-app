@@ -191,6 +191,24 @@ button:active{transform:scale(.985)}
   color:#fff;border:1px solid #079b91;
   box-shadow:0 4px 11px rgba(7,155,145,.22);
 }
+
+/* Program selector buttons: identical dimensions, with no press animation. */
+#eventList .programline .actions button[data-open-event],
+#eventList .programline .actions button[data-open-event]:hover,
+#eventList .programline .actions button[data-open-event]:focus,
+#eventList .programline .actions button[data-open-event]:focus-visible,
+#eventList .programline .actions button[data-open-event]:active {
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  width:104px!important;min-width:104px!important;max-width:104px!important;
+  flex:0 0 104px!important;flex-shrink:0!important;
+  height:32px!important;min-height:32px!important;max-height:32px!important;
+  padding:5px 6px!important;border-width:1px!important;
+  align-items:center!important;justify-content:center!important;
+  white-space:nowrap!important;line-height:20px!important;
+  transform:none!important;transition:none!important;
+  animation:none!important;
+}
 </style></head>
 <body><main>
 <div class="active-program-title" id="activeProgramTitle">برنامه‌ای انتخاب نشده</div>
