@@ -172,11 +172,14 @@ button:active{transform:scale(.985)}
 \n/* Highlight the currently active program with the app green */\n.active-event-button{background:linear-gradient(135deg,#087d77,#15536a);color:#fff;border:0;box-shadow:0 5px 12px rgba(8,105,107,.15)}\n
 /* Keep program selection buttons identical in size in every state. */
 .programline .actions button[data-open-event]{
-  box-sizing:border-box;width:96px;min-width:96px;max-width:96px;
-  height:29px;min-height:29px;max-height:29px;flex:0 0 96px;
-  padding:5px 6px;line-height:17px;
-  display:inline-flex;align-items:center;justify-content:center;
-  white-space:nowrap;font-size:11px;transform:none!important;
+  box-sizing:border-box!important;
+  width:104px!important;min-width:104px!important;max-width:104px!important;
+  height:32px!important;min-height:32px!important;max-height:32px!important;
+  flex:0 0 104px!important;flex-shrink:0!important;
+  padding:5px 6px!important;line-height:20px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  white-space:nowrap!important;font-size:11px!important;
+  transform:none!important;letter-spacing:normal!important;
 }
 .programline .actions button[data-open-event]:active,
 .programline .actions button[data-open-event]:focus{
@@ -314,7 +317,7 @@ while(i<debtors.length&&j<creditors.length){var a=Math.min(debtors[i].v,creditor
 $("settlements").innerHTML=moves.length?moves.join(""):'<div class="empty">در حال حاضر همه حساب‌ها تسویه هستند.</div>';
 }
 document.addEventListener("input",function(ev){var field=ev.target.closest("[data-event-name]");if(!field)return;var target=events.find(function(x){return x.id===field.dataset.eventName;});var name=field.value.trim();if(!target||!name)return;target.name=name;persist();var active=events.find(function(x){return x.id===activeEventId;});$("activeProgramTitle").textContent=active?active.name:"برنامه‌ای انتخاب نشده";});
-document.addEventListener("click",function(ev){var del=ev.target.closest("[data-delete-event]");if(del){var id=del.dataset.deleteEvent,chosen=events.find(function(x){return x.id===id;});if(!chosen)return;if(!confirm("برنامه «"+chosen.name+"» همراه با خانواده‌ها و هزینه‌هایش حذف شود؟"))return;events=events.filter(function(x){return x.id!==id;});if(!events.length){activeEventId=null;state={families:[],expenses:[]};resetFamilyForm();resetExpenseForm();}else if(activeEventId===id){activeEventId=events[0].id;state={families:events[0].families||[],expenses:events[0].expenses||[]};resetFamilyForm();resetExpenseForm();}persist();render();renderEvents();return;}var op=ev.target.closest("[data-open-event]");if(op){loadEvent(op.dataset.openEvent);document.querySelector('[data-tab="inputs"]').click();}});
+document.addEventListener("click",function(ev){var del=ev.target.closest("[data-delete-event]");if(del){var id=del.dataset.deleteEvent,chosen=events.find(function(x){return x.id===id;});if(!chosen)return;if(!confirm("برنامه «"+chosen.name+"» همراه با خانواده‌ها و هزینه‌هایش حذف شود؟"))return;events=events.filter(function(x){return x.id!==id;});if(!events.length){activeEventId=null;state={families:[],expenses:[]};resetFamilyForm();resetExpenseForm();}else if(activeEventId===id){activeEventId=events[0].id;state={families:events[0].families||[],expenses:events[0].expenses||[]};resetFamilyForm();resetExpenseForm();}persist();render();renderEvents();return;}var op=ev.target.closest("[data-open-event]");if(op){loadEvent(op.dataset.openEvent);return;}});
 $("createEvent").onclick=function(){var name=$("newEventName").value.trim();if(!name)return alert("نام برنامه را وارد کن.");persist();var ev={id:uid(),name:name,families:[],expenses:[]};events.push(ev);$("newEventName").value="";loadEvent(ev.id);document.querySelector('[data-tab="inputs"]').click();};
 
 Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"),function(btn){btn.addEventListener("click",function(){if(btn.dataset.tab==="inputs"&&!activeEventId){alert("برای ثبت ورودی، ابتدا از تب برنامه‌ها یک برنامه جدید ایجاد کن.");return;}Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(x){x.classList.toggle("active",x===btn);});Array.prototype.forEach.call(document.querySelectorAll(".panel"),function(x){x.classList.toggle("active",x.id==="panel-"+btn.dataset.tab);});});});
