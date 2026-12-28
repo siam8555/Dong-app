@@ -172,10 +172,15 @@ button:active{transform:scale(.985)}
 \n/* Highlight the currently active program with the app green */\n.active-event-button{background:linear-gradient(135deg,#087d77,#15536a);color:#fff;border:0;box-shadow:0 5px 12px rgba(8,105,107,.15)}\n
 /* Keep program selection buttons identical in size in every state. */
 .programline .actions button[data-open-event]{
-  width:96px;min-width:96px;flex:0 0 96px;
-  min-height:29px;padding:5px 6px;
+  box-sizing:border-box;width:96px;min-width:96px;max-width:96px;
+  height:29px;min-height:29px;max-height:29px;flex:0 0 96px;
+  padding:5px 6px;line-height:17px;
   display:inline-flex;align-items:center;justify-content:center;
-  white-space:nowrap;font-size:11px;
+  white-space:nowrap;font-size:11px;transform:none!important;
+}
+.programline .actions button[data-open-event]:active,
+.programline .actions button[data-open-event]:focus{
+  transform:none!important;
 }
 /* Turquoise-green highlight for the selected program. */
 .programline .actions button.active-event-button{
