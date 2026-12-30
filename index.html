@@ -237,6 +237,31 @@ button:active{transform:scale(.985)}
 .dong-dialog-actions button{flex:1;min-height:42px}
 .dong-dialog-yes{background:linear-gradient(135deg,#087d77,#15536a);color:#fff}
 .dong-dialog-no{background:#e8f1f3;color:#315763}
+
+/* Theme the native payer selector without changing its value or event behavior. */
+.payer-row select{
+ appearance:none;-webkit-appearance:none;
+ border:1px solid #83bbb7!important;
+ background-color:#f5fbfb!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 6 4.5 4 4.5-4' fill='none' stroke='%2308766f' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;
+ background-position:12px center!important;
+ background-size:14px 14px!important;
+ color:#173b46!important;
+ padding:6px 10px 6px 32px!important;
+ text-align:right!important;
+ box-shadow:0 2px 6px rgba(20,83,94,.045);
+}
+.payer-row select:focus{
+ border-color:#087d77!important;background-color:#fff!important;
+ box-shadow:0 0 0 3px rgba(8,118,111,.12)!important;outline:none;
+}
+.payer-row select option{
+ background:#f5fbfb;color:#173b46;
+}
+.payer-row select option:checked{
+ background:#dcefed;color:#075e5a;
+}
 </style></head>
 <body><main>
 <div class="active-program-title" id="activeProgramTitle">برنامه‌ای انتخاب نشده</div>
