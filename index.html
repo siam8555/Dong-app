@@ -238,30 +238,19 @@ button:active{transform:scale(.985)}
 .dong-dialog-yes{background:linear-gradient(135deg,#087d77,#15536a);color:#fff}
 .dong-dialog-no{background:#e8f1f3;color:#315763}
 
-/* Theme the native payer selector without changing its value or event behavior. */
-.payer-row select{
- appearance:none;-webkit-appearance:none;
- border:1px solid #83bbb7!important;
- background-color:#f5fbfb!important;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 6 4.5 4 4.5-4' fill='none' stroke='%2308766f' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
- background-repeat:no-repeat!important;
- background-position:12px center!important;
- background-size:14px 14px!important;
- color:#173b46!important;
- padding:6px 10px 6px 32px!important;
- text-align:right!important;
- box-shadow:0 2px 6px rgba(20,83,94,.045);
-}
-.payer-row select:focus{
- border-color:#087d77!important;background-color:#fff!important;
- box-shadow:0 0 0 3px rgba(8,118,111,.12)!important;outline:none;
-}
-.payer-row select option{
- background:#f5fbfb;color:#173b46;
-}
-.payer-row select option:checked{
- background:#dcefed;color:#075e5a;
-}
+/* Custom themed payer dropdown; hidden native select remains the data source. */
+.payer-select-wrap{position:relative;min-width:0;width:100%;z-index:2}
+.payer-native-select{position:absolute!important;width:1px!important;height:1px!important;min-height:1px!important;padding:0!important;margin:0!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%)!important}
+.payer-select-trigger{position:relative;width:100%;height:37px;min-height:37px;padding:6px 10px 6px 30px;border:1px solid #83bbb7;border-radius:9px;background:#f5fbfb;color:#173b46;font-size:13px;font-weight:500;text-align:right;display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden}
+.payer-select-trigger:focus-visible{outline:2px solid #087d77;outline-offset:2px}
+.payer-select-arrow{position:absolute;left:11px;top:7px;color:#08766f;font-size:17px;line-height:20px;pointer-events:none}
+.payer-select-menu{position:absolute;top:calc(100% + 5px);right:0;left:0;z-index:50;max-height:220px;overflow-y:auto;padding:5px;border:1px solid #cfe3e5;border-radius:12px;background:#fff;box-shadow:0 10px 26px rgba(13,50,62,.18)}
+.payer-select-menu[hidden]{display:none!important}
+.payer-option{display:block;width:100%;min-height:38px;padding:8px 10px;border-radius:8px;background:transparent;color:#244b56;text-align:right;font-size:13px;font-weight:500}
+.payer-option:hover,.payer-option:focus-visible{background:#edf6f6;outline:none}
+.payer-option.selected{background:#dcefed;color:#075e5a;font-weight:750}
+.payer-select-wrap:has(.payer-select-menu:not([hidden])){z-index:60}
+@media(max-width:700px){.payer-select-trigger,.payer-option{font-size:14px}}
 </style></head>
 <body><main>
 <div class="active-program-title" id="activeProgramTitle">برنامه‌ای انتخاب نشده</div>
@@ -354,7 +343,16 @@ return {obj:obj,sum:sum};
 }
 function preview(){var x=getIncluded(),amount=payerValues().reduce(function(s,p){return s+(p.amount||0);},0);$("splitPreview").textContent=x.sum?("تعداد کل افراد: "+x.sum.toLocaleString("fa-IR")+" نفر · سهم هر نفر: "+money(amount/x.sum)):"برای تقسیم این هزینه، تعداد افراد را بیشتر از صفر وارد کن.";}
 function resetFamilyForm(){editingFamily=null;$("familyName").value="";$("familySize").value="1";$("familyFormTitle").textContent="افزودن فرد یا خانواده";$("saveFamily").textContent="افزودن";$("cancelFamily").style.display="none";}
-function renderPayerRows(rows){var box=$("payerRows");if(!rows||!rows.length)rows=[{familyId:"",amount:""}];box.innerHTML=rows.map(function(p,i){return '<div class="payer-row"><select data-payer-family="'+i+'"><option value="">فرد پرداخت‌کننده</option>'+state.families.map(function(f){return '<option value="'+f.id+'"'+(p.familyId===f.id?" selected":"")+'>'+safe(f.name)+'</option>';}).join("")+'</select><input type="text" inputmode="numeric" autocomplete="off" data-payer-amount="'+i+'" placeholder="مبلغ پرداختی" value="'+safe(grouped(p.amount||""))+'">'+(i?'<button class="danger small" type="button" data-remove-payer="'+i+'">حذف</button>':'<span></span>')+'</div>';}).join("");Array.prototype.forEach.call(box.querySelectorAll("[data-payer-amount]"),function(inp){inp.addEventListener("input",function(){var pos=inp.value.length;inp.value=grouped(inp.value);preview();});});}
+function renderPayerRows(rows){
+var box=$("payerRows");if(!rows||!rows.length)rows=[{familyId:"",amount:""}];
+box.innerHTML=rows.map(function(p,i){
+var selected=state.families.find(function(f){return f.id===p.familyId;});
+var options=state.families.map(function(f){return '<button type="button" class="payer-option'+(p.familyId===f.id?" selected":"")+'" data-payer-option="'+i+'" data-family-id="'+f.id+'" role="option" aria-selected="'+(p.familyId===f.id?"true":"false")+'">'+safe(f.name)+'</button>';}).join("");
+var nativeOptions=state.families.map(function(f){return '<option value="'+f.id+'"'+(p.familyId===f.id?" selected":"")+'>'+safe(f.name)+'</option>';}).join("");
+return '<div class="payer-row"><div class="payer-select-wrap"><select data-payer-family="'+i+'" class="payer-native-select" tabindex="-1" aria-hidden="true"><option value="">فرد پرداخت‌کننده</option>'+nativeOptions+'</select><button type="button" class="payer-select-trigger" data-payer-trigger="'+i+'" aria-haspopup="listbox" aria-expanded="false"><span class="payer-select-label">'+(selected?safe(selected.name):"فرد پرداخت‌کننده")+'</span><span class="payer-select-arrow" aria-hidden="true">⌄</span></button><div class="payer-select-menu" data-payer-menu="'+i+'" role="listbox" hidden>'+options+'</div></div><input type="text" inputmode="numeric" autocomplete="off" data-payer-amount="'+i+'" placeholder="مبلغ پرداختی" value="'+safe(grouped(p.amount||""))+'">'+(i?'<button class="danger small" type="button" data-remove-payer="'+i+'">حذف</button>':'<span></span>')+'</div>';
+}).join("");
+Array.prototype.forEach.call(box.querySelectorAll("[data-payer-amount]"),function(inp){inp.addEventListener("input",function(){inp.value=grouped(inp.value);preview();});});
+}
 function payerValues(){return Array.prototype.map.call($("payerRows").querySelectorAll(".payer-row"),function(row){return {familyId:row.querySelector("select").value,amount:number(row.querySelector("input").value)};});}
 function resetExpenseForm(){editingExpense=null;$("expenseTitle").value="";$("expenseFormTitle").textContent="ثبت هزینه جدید";$("saveExpense").textContent="ثبت هزینه";$("cancelExpense").style.display="none";renderPayerRows([]);renderCountInputs();}
 $("saveFamily").onclick=function(){if(!activeEventId)return showDongNotice("برای ثبت ورودی، ابتدا از تب برنامه‌ها یک برنامه جدید ایجاد کن.");var name=$("familyName").value.trim(),size=Math.floor(number($("familySize").value));if(!name)return showDongNotice("نام نمایشی را وارد کن.");if(!Number.isInteger(size)||size<1||size>50)return showDongNotice("تعداد اعضا باید بین ۱ تا ۵۰ باشد.");if(state.families.some(function(f){return f.id!==editingFamily&&f.name.toLowerCase()===name.toLowerCase();}))return showDongNotice("این نام قبلاً ثبت شده است.");
@@ -374,7 +372,26 @@ $("dongDialogActions").addEventListener("click",function(ev){var b=ev.target.clo
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&dongDialogOpen)closeDongDialog(false);});
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){closeExpenseDetails();}});
 $("addPayer").onclick=function(){if(!activeEventId)return showDongNotice("برای ثبت ورودی، ابتدا از تب برنامه‌ها یک برنامه جدید ایجاد کن.");var rows=payerValues();rows.push({familyId:"",amount:""});renderPayerRows(rows);};
-$("payerRows").addEventListener("click",function(ev){var b=ev.target.closest("[data-remove-payer]");if(!b)return;var rows=payerValues();rows.splice(Number(b.dataset.removePayer),1);renderPayerRows(rows);});
+$("payerRows").addEventListener("click",function(ev){
+var trigger=ev.target.closest("[data-payer-trigger]");
+if(trigger){var row=trigger.closest(".payer-row"),menu=row.querySelector(".payer-select-menu"),opening=menu.hidden;
+Array.prototype.forEach.call($("payerRows").querySelectorAll(".payer-select-menu"),function(m){m.hidden=true;});
+Array.prototype.forEach.call($("payerRows").querySelectorAll("[data-payer-trigger]"),function(t){t.setAttribute("aria-expanded","false");});
+if(opening){menu.hidden=false;trigger.setAttribute("aria-expanded","true");}return;}
+var option=ev.target.closest("[data-payer-option]");
+if(option){var row=option.closest(".payer-row"),select=row.querySelector("select"),trigger=row.querySelector("[data-payer-trigger]"),menu=row.querySelector(".payer-select-menu");
+select.value=option.dataset.familyId;row.querySelector(".payer-select-label").textContent=option.textContent;
+trigger.setAttribute("aria-expanded","false");menu.hidden=true;
+Array.prototype.forEach.call(menu.querySelectorAll(".payer-option"),function(o){var chosen=o===option;o.classList.toggle("selected",chosen);o.setAttribute("aria-selected",String(chosen));});
+preview();return;}
+var b=ev.target.closest("[data-remove-payer]");
+if(b){var rows=payerValues();rows.splice(Number(b.dataset.removePayer),1);renderPayerRows(rows);}
+});
+document.addEventListener("click",function(ev){if(!ev.target.closest("#payerRows .payer-select-wrap")){
+Array.prototype.forEach.call($("payerRows").querySelectorAll(".payer-select-menu"),function(m){m.hidden=true;});
+Array.prototype.forEach.call($("payerRows").querySelectorAll("[data-payer-trigger]"),function(t){t.setAttribute("aria-expanded","false");});
+}});
+
 
 $("customCountsToggle").addEventListener("click",function(){var box=$("includedCounts"),open=box.hidden;box.hidden=!open;this.setAttribute("aria-expanded",String(open));preview();});
 
